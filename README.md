@@ -1,10 +1,10 @@
-# CivicSense AI
+# CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
-A software-only student project for reporting civic problems and studying patterns in public service requests. The planned MVP lets a resident submit a complaint and an optional image, inspect a category suggestion, and track a reviewer's updates.
+An independent student project for Indian cities, starting with Kolkata, West Bengal. The planned mobile-friendly MVP supports multilingual reports, optional images, manual classification, tracking and reviewer analytics. Submission does not contact KMC or any government agency.
 
-**Milestone 2** provides a reproducible, local NYC 311 sample of 8,372 requests for structured analysis. No verified citizen narratives are included. No model has been trained or application deployed.
+**Milestone 2B** adds a [historical Kolkata boundary reference and India dataset matrix](docs/datasets/india.md). Run `.\.venv\Scripts\python.exe -m ml.acquire_india` after setup. The 141 map features omit wards 142–144 and are unsuitable for routing. Credit DataMeet Trust, Pune chapter, [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/). No Indian complaint training corpus, fitted model or deployment is claimed.
 
-Read the [dataset register and acquisition instructions](docs/datasets/README.md) and [data dictionary](docs/datasets/dictionary.md). To fetch a fresh snapshot outside OneDrive on Windows, run `.\.venv\Scripts\python.exe -m ml.acquire` from the repository root after setup. The standard library handles acquisition. Keep the resulting CSV and manifest private.
+The [NYC 311 register](docs/datasets/README.md) covers 8,372 records retained only for international benchmarking and engineering validation. Its separate command remains `.\.venv\Scripts\python.exe -m ml.acquire`. See the [data dictionary](docs/datasets/dictionary.md). Keep local snapshots outside Git and OneDrive.
 
 ## Run the checks on Windows
 
@@ -59,7 +59,7 @@ Use a fresh terminal for this exercise. The default is development. Unknown sett
 ## Repository guide
 
 - `backend/` contains configuration and will house FastAPI.
-- `ml/acquire.py` validates and stores a bounded public dataset snapshot.
+- `ml/acquire_india.py` saves Kolkata geography. `ml/acquire.py` preserves the NYC benchmark.
 - `frontend/` and `notebooks/` reserve space for React and experiments.
 - `tests/` verifies configuration and acquisition offline.
 - [Architecture](docs/architecture.md) explains the proposed design.

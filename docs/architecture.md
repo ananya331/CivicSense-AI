@@ -1,4 +1,17 @@
-# Architecture decision 001 — Student MVP
+# CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
+
+## Decision 002 — India-first adaptation, planned
+
+This decision supersedes earlier dataset priorities. Retain React/TypeScript, FastAPI and PostgreSQL as a modular monolith. Use a configured city profile for Kolkata, West Bengal and KMC. Keep names and category translations separate from stable identifiers.
+
+- Model state or union territory → city → municipal authority → versioned ward. Associate localities independently because boundaries change. Allow unknown wards, boroughs where applicable, and manual correction. Historical polygons cannot determine dispatch.
+- Validate PIN codes as six ASCII digits with a nonzero first digit. Store as text. A PIN can span wards. Check GPS ranges and local jurisdiction separately using approved current geometry. Handle missing coordinates. Store UTC instants and display Asia/Kolkata (IST). Preserve source time zones on imports.
+- Accept Unicode English, বাংলা, हिन्दी and mixed Roman Hindi/English (Hinglish). Preserve the original alongside optional language/script tags and normalized search copies. A citizen can override suggestions. Extend via translation catalogues. Prioritize accessible labels, keyboard navigation, screen readers, high contrast, low-bandwidth forms and a location alternative to maps.
+- Start with manual issue selection for potholes, road cracks, garbage accumulation, illegal dumping, waterlogging, drainage/sewer, water supply, streetlights and other. Allow optional validated images and strip metadata before private storage. Minimize exact locations, restrict access by ownership and reviewer jurisdiction, review faces and plates, set retention limits and require consent before training.
+- Track submission, review and updates using internal IDs. Display independent demo status prominently. City dashboard counts use minimum group sizes, coarse time and place, and separate reported issues from confirmed work. No dispatch or government status implied.
+- Record training geography, boundary version, language, licence, evaluation slices and supported categories with model versions. Disable predictions outside validated scope. Separate international benchmarks from Indian evaluation and monitoring. Retain model comparisons, explainability, MLOps, security tests and deployment milestones.
+
+## Architecture decision 001 — Student MVP
 
 Approved direction, implemented only as a foundation in M1. The original specification describes the long-term goals.
 

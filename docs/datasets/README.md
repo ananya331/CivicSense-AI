@@ -1,4 +1,6 @@
-# Dataset register and acquisition guide
+# International benchmark register and acquisition guide
+
+M2B supersedes the initial selection below. Start with the [India evidence matrix](india.md). This page records the earlier research. Use NYC only for engineering checks and international comparisons.
 
 ## M2 decision
 

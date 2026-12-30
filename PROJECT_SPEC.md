@@ -1,3 +1,15 @@
+# CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
+
+## M2B adaptation (current direction)
+
+Build an independent, software-only Indian civic reporting and analytics application. Kolkata, West Bengal is the first demonstration city. Support other Indian municipalities through configuration. Keep the complete learning objectives below. This addendum takes precedence for geography, scope and sequencing. Follow ROADMAP.md and obtain approval before each milestone. Use free resources unless explicitly approved.
+
+Prioritize potholes, road cracks, garbage accumulation, waterlogging, drainage and sewer faults, water supply problems, streetlight failures, illegal dumping and other municipal issues. Accept English, Bengali, Hindi and Hinglish submissions, optional images and manual categories. Preserve original language. Never substitute translated administrative labels for genuine reports.
+
+Use the [India architecture](docs/architecture.md) and [module evidence matrix](docs/datasets/india.md). Validate each task in its intended geography and language. NYC 311 is reserved for international benchmarking and engineering checks. Never imply government affiliation, dispatch or verified repairs without authorization and evidence.
+
+## Original requirements preserved below
+
 # MASTER PROMPT: BUILD A COMPLETE PRODUCTION-READY AI/ML PROJECT
 
 Act as a Senior AI/ML Engineer, Machine Learning Researcher, Data Scientist, Backend Engineer, DevOps Engineer, MLOps Engineer and Application Security Engineer.
