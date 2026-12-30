@@ -2,7 +2,7 @@
 
 An independent student project for Indian cities, starting with Kolkata, West Bengal. The planned mobile-friendly MVP supports multilingual reports, optional images, manual classification, tracking and reviewer analytics. Submission does not contact KMC or any government agency.
 
-**Milestone 2B** adds a [historical Kolkata boundary reference and India dataset matrix](docs/datasets/india.md). Run `.\.venv\Scripts\python.exe -m ml.acquire_india` after setup. The 141 map features omit wards 142–144 and are unsuitable for routing. Credit DataMeet Trust, Pune chapter, [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/). No Indian complaint training corpus, fitted model or deployment is claimed.
+**Milestone 3** includes [geospatial analysis and separate benchmark reports](docs/analysis/README.md), [Kolkata notebook](notebooks/01_kolkata.ipynb) and [NYC notebook](notebooks/02_nyc_benchmark.ipynb). The [historical Kolkata reference](docs/datasets/india.md) lacks wards 142–144. No current routing, Indian complaint statistics, fitted model or deployment is claimed. Map credit DataMeet Trust, Pune chapter, [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/).
 
 The [NYC 311 register](docs/datasets/README.md) covers 8,372 records retained only for international benchmarking and engineering validation. Its separate command remains `.\.venv\Scripts\python.exe -m ml.acquire`. See the [data dictionary](docs/datasets/dictionary.md). Keep local snapshots outside Git and OneDrive.
 
@@ -12,14 +12,14 @@ From the repository root in PowerShell, use the existing environment.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts/test_windows.py
 ```
 
 For a fresh clone, install Git and 64-bit Python 3.12 (tested with CPython 3.12.10), then run these commands before the checks.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-analysis.txt
 ```
 
 If the Windows Python alias fails, substitute the installed interpreter's full path. On this development machine the creation command was
@@ -28,7 +28,7 @@ If the Windows Python alias fails, substitute the installed interpreter's full p
 & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv .venv
 ```
 
-The virtual environment isolates packages. Calling its Python directly avoids activation and shell policy changes. The requirements file pins pytest and its dependencies. A Windows Python 3.12 package index check found compatible distributions for the planned ML tools. Verify joint dependency resolution and run import tests as each milestone adds libraries.
+The Windows Python 3.12 analysis snapshot includes pytest, Jupyter and the scientific stack. The earlier requirements-dev.txt alone covers M1 tests only. The test runner isolates temporary files and disables pytest's cache for this invocation. See [Windows troubleshooting and snapshot prerequisites](docs/analysis/README.md#running-on-windows) before running `.\.venv\Scripts\python.exe -m ml.analyse`. Opening a notebook in VS Code requires selecting the project .venv kernel. Keep saved notebook outputs clear of individual records.
 
 ## VS Code and Ruff
 
@@ -38,8 +38,8 @@ Ruff uses the Python 3.12 rules in `pyproject.toml`. The local editor formats Py
 
 ```powershell
 $ruff = (Get-ChildItem "$HOME\.vscode\extensions\charliermarsh.ruff*\bundled\libs\bin\ruff.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
-& $ruff check backend ml tests
-& $ruff format --check backend ml tests
+& $ruff check backend ml tests scripts notebooks
+& $ruff format --check backend ml tests scripts notebooks
 ```
 
 Linting flags mistakes such as unused imports. The formatting check reports inconsistent layout without rewriting files.

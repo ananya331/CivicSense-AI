@@ -1,0 +1,83 @@
+{
+  "rows": 8372,
+  "missing": {
+    "created_date": 0,
+    "closed_date": 223,
+    "complaint_type": 0,
+    "status": 0,
+    "borough": 0,
+    "lat_grid": 1143,
+    "lon_grid": 1143
+  },
+  "duplicate_excess": 408,
+  "matching_rows": 641,
+  "negative": 2,
+  "inconsistent": 1,
+  "negative_hours": [
+    -3.946111111111111,
+    -1.8177777777777777
+  ],
+  "anomalies": {
+    "Closed": 2,
+    "Started": 1,
+    "Assigned": 0,
+    "Open": 0,
+    "Pending": 0
+  },
+  "status": {
+    "Closed": 8148,
+    "Pending": 201,
+    "Open": 11,
+    "Started": 11,
+    "Assigned": 1
+  },
+  "category": {
+    "Water System": 3694,
+    "Street Condition": 3527,
+    "Sewer": 1151
+  },
+  "day_counts": {
+    "2024-06-01": 345,
+    "2024-06-02": 291,
+    "2024-06-03": 1116,
+    "2024-06-04": 733,
+    "2024-06-05": 1244,
+    "2024-06-06": 754,
+    "2024-06-07": 536,
+    "2024-06-08": 303,
+    "2024-06-09": 326,
+    "2024-06-10": 549,
+    "2024-06-11": 512,
+    "2024-06-12": 546,
+    "2024-06-13": 471,
+    "2024-06-14": 646
+  },
+  "peak_hour": 20,
+  "median_hours_by_category": {
+    "Sewer": 6.408333333333333,
+    "Street Condition": 26.578194444444442,
+    "Water System": 9.133333333333333
+  },
+  "hour_duration_pearson": -0.017227025577816333,
+  "durations": {
+    "count": 8146,
+    "mean": 111.96076390593883,
+    "median": 19.339166666666667,
+    "variance": 331021.6243781852,
+    "std": 575.3447873911653,
+    "skew": 18.19935261922959,
+    "minimum": 0.0,
+    "p25": 2.9166666666666665,
+    "p75": 61.46666666666667,
+    "p95": 383.29493055555554,
+    "maximum": 18101.616666666665,
+    "iqr": 58.550000000000004,
+    "lower": -84.90833333333333,
+    "upper": 149.29166666666669,
+    "below": 0,
+    "above": 1038
+  },
+  "spatial_rows": 7229,
+  "visible_grid_cells": 50,
+  "visible_grid_reports": 7199
+}

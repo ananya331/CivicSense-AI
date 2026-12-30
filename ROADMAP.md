@@ -11,7 +11,20 @@ Each unchecked item requires separate approval. Testing, security review, learni
 
 - [x] M2 — [Dataset register and snapshot](docs/datasets/README.md). Verified 8,372 NYC 311 requests and 17 passing tests. Genuine labelled English citizen text remains unverified. Keep manual category selection available. M3 awaits approval.
 - [x] M2B — [India-first research and adaptation](docs/datasets/india.md). Historical Kolkata map acquired, 141 features. Seven additional tests, 24 total passing. No verified local grievance training set. NYC remains benchmark-only. Await approval for M3.
-- [ ] M3 — Audit Indian data coverage with Python, NumPy, Pandas and plots. Clean and split eligible complaint data only when available. Keep any NYC engineering exercises separate. Document missingness, imbalance, leakage and limits.
+- [x] M3 — [Historical ward analysis and NYC benchmark](docs/analysis/README.md), 32 tests and two executed notebooks. No Indian case-level data or training. Awaiting review.
+
+## Proposed order after M3, pending approval
+
+Keep the original IDs and acceptance criteria below for traceability. Each step requires approval. This order removes the dependency on obtaining a labelled complaint corpus before building the MVP.
+
+1. M10a — Check RDD2022 India rights, sample access, bounding boxes, negative examples and splits by road or source. Audit QR4Change provenance separately for roads and garbage. No bulk archive by default.
+2. M10b — If eligible images exist, compare a small CNN with transfer learning on potholes, then evaluate localization and cracks separately. Measure precision, recall and detection mAP where relevant. Assess Grad-CAM and unfamiliar images. Otherwise proceed to M5 without predictions.
+3. M5 → M6 — Build secure Indian reporting and tracking with manual categories, multilingual Unicode submission, optional images, mobile review and a labelled historical map. Keep missing wards selectable manually. No automatic KMC routing.
+4. M10c — Independently validate garbage accumulation images and integrate only evaluated categories. Distinguish visible waste from intent to dump.
+5. M4, M7, M8 and M9 — Resume each as its own consented local labels, paired outcomes, genuine event locations or multilingual relevance judgments become available. Continue offline learning with explicitly separate benchmarks.
+6. M11–M14 — Retain explainability, comparison, MLOps, secure testing, CI/CD, authorized deployment and portfolio documentation. Log experiments from the first training milestone.
+
+## Original work items retained
 - [ ] M4 — Compare category rules with TF-IDF and logistic regression if eligible text exists. Record metrics, mistakes and limitations. Otherwise retain manual selection and document the label gap.
 - [ ] M5 — Build a FastAPI and PostgreSQL complaint workflow with migrations, authentication, ownership checks and reviewer status history.
 - [ ] M6 — Connect React and TypeScript forms, safe optional image uploads and category suggestions. Test submission through review in a browser.
