@@ -26,7 +26,7 @@ Verified snapshot 20261230T114040348591Z, 2,802,148 bytes, SHA-256 `397a9317bfd2
 | NLP and retrieval | AI4Bharat tools are candidates. No verified Indian complaint pairs. | Zürich schema only | Collect relevance judgments. Evaluate retrieval by language and mixed script. |
 | Closure regression | Gap in linked local submission and closure events | NYC administrative closure benchmark | Log local status history. Keep unresolved cases visible. Use time splits and a median baseline before tree ensembles. |
 | Clustering and analytics | Verified map only. Gap in privacy-safe incident locations. | NYC rounded points | Cluster genuine local events only. Validate recurrence, reporting density and geographical distance. |
-| CNN, transfer learning and road detection | RDD2022 India and QR4Change candidates | Separate non-India RDD splits | Verify rights and local images, split by road/source, compare CNN and transfer learning. |
+| CNN, transfer learning and road detection | [RDD2022 India pilot acquired](../vision/README.md), QR4Change pending | Separate non-India RDD splits | Review pothole presence, missing annotations and route leakage before training. |
 | Waste detection | QR4Change candidate. No verified Kolkata garbage, illegal dumping or waterlogging image set. | TACO litter instances | Distinguish piles from litter and avoid inferring illegal activity from an image. |
 | Explainability and MLOps | Gap until local models exist | Test infrastructure only | Track source, city, version and language. Compare held-out performance, SHAP and Grad-CAM before release. |
 
@@ -47,7 +47,7 @@ Unless stated below, no eligible file was verified. Consequently row count, lice
 
 ### Image evidence
 
-- [RDD2022 paper, Table 1](https://arxiv.org/pdf/2209.08538) reports 9,665 Indian images (7,706 train and 1,959 test) out of 47,420. Road crack and pothole detection, no verified Kolkata split. See [earlier register](README.md) for the 13.26 GB ZIP and conflicting licence metadata. Do not acquire until resolved.
+- [RDD2022 paper, Table 1](https://arxiv.org/pdf/2209.08538) reports 9,665 Indian images (7,706 train and 1,959 test) out of 47,420. M10A verified the archive inventory and permissions for private analysis. See the [licence decision](../vision/README.md) superseding M2. No verified Kolkata split.
 - [QR4Change v1, Mendeley Data](https://data.mendeley.com/datasets/zndzygc3p3/1) reports 1,004 pothole and 1,962 plain road images, 712 extreme dump and 1,259 non-garbage images. CC BY 4.0 listed. Pune fieldwork mixed with external sources. Verify each image's provenance, distribution access, duplicates and geographical split before use. Counts are publisher claims. Neither image collection supplies linked local complaint events.
 
 ### Language evidence

@@ -1,5 +1,7 @@
 # International benchmark register and acquisition guide
 
+For the subsequent RDD2022 rights check, India selection and QR4Change review, see the [M10A dataset card](../vision/README.md). Earlier access findings below are historical.
+
 M2B supersedes the initial selection below. Start with the [India evidence matrix](india.md). This page records the earlier research. Use NYC only for engineering checks and international comparisons.
 
 ## M2 decision

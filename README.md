@@ -6,6 +6,8 @@ An independent student project for Indian cities, starting with Kolkata, West Be
 
 The [NYC 311 register](docs/datasets/README.md) covers 8,372 records retained only for international benchmarking and engineering validation. Its separate command remains `.\.venv\Scripts\python.exe -m ml.acquire`. See the [data dictionary](docs/datasets/dictionary.md). Keep local snapshots outside Git and OneDrive.
 
+**Milestone 10A** prepared a [600-image Indian RDD2022 subset](docs/vision/README.md) for local annotation research. See the [vision notebook](notebooks/03_india_road_audit.ipynb) and [aggregate chart](docs/vision/road_audit.png). The acquisition command downloads only selected ranges. There is no verified normal-road class, Kolkata-specific validation or trained model. Keep images, annotations and private previews outside Git and OneDrive.
+
 ## Run the checks on Windows
 
 From the repository root in PowerShell, use the existing environment.
@@ -60,7 +62,7 @@ Use a fresh terminal for this exercise. The default is development. Unknown sett
 
 - `backend/` contains configuration and will house FastAPI.
 - `ml/acquire_india.py` saves Kolkata geography. `ml/acquire.py` preserves the NYC benchmark.
-- `frontend/` and `notebooks/` reserve space for React and experiments.
+- `ml/road_source.py`, `ml/road_audit.py` and `ml/road_figures.py` acquire and inspect Indian imagery. Notebooks explain the analysis. React work is pending.
 - `tests/` verifies configuration and acquisition offline.
 - [Architecture](docs/architecture.md) explains the proposed design.
 - [Roadmap](ROADMAP.md) tracks milestones against the [original specification](PROJECT_SPEC.md).

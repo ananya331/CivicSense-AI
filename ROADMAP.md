@@ -13,11 +13,11 @@ Each unchecked item requires separate approval. Testing, security review, learni
 - [x] M2B — [India-first research and adaptation](docs/datasets/india.md). Historical Kolkata map acquired, 141 features. Seven additional tests, 24 total passing. No verified local grievance training set. NYC remains benchmark-only. Await approval for M3.
 - [x] M3 — [Historical ward analysis and NYC benchmark](docs/analysis/README.md), 32 tests and two executed notebooks. No Indian case-level data or training. Awaiting review.
 
-## Proposed order after M3, pending approval
+## Approved India-first order after M3
 
 Keep the original IDs and acceptance criteria below for traceability. Each step requires approval. This order removes the dependency on obtaining a labelled complaint corpus before building the MVP.
 
-1. M10a — Check RDD2022 India rights, sample access, bounding boxes, negative examples and splits by road or source. Audit QR4Change provenance separately for roads and garbage. No bulk archive by default.
+1. [x] M10A — [Dataset card](docs/vision/README.md). Audited 600 Indian RDD2022 training-source pairs and separated 390/99/96 plus 15 quarantined. No verified normal class or route IDs. QR4Change third-party rights unresolved. No training. M10B requires approval.
 2. M10b — If eligible images exist, compare a small CNN with transfer learning on potholes, then evaluate localization and cracks separately. Measure precision, recall and detection mAP where relevant. Assess Grad-CAM and unfamiliar images. Otherwise proceed to M5 without predictions.
 3. M5 → M6 — Build secure Indian reporting and tracking with manual categories, multilingual Unicode submission, optional images, mobile review and a labelled historical map. Keep missing wards selectable manually. No automatic KMC routing.
 4. M10c — Independently validate garbage accumulation images and integrate only evaluated categories. Distinguish visible waste from intent to dump.
