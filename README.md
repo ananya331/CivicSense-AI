@@ -2,7 +2,9 @@
 
 A software-only student project for reporting civic problems and studying patterns in public service requests. The planned MVP lets a resident submit a complaint and an optional image, inspect a category suggestion, and track a reviewer's updates.
 
-**Milestone 1** provides local configuration and a tested Python environment. There is no running app, dataset, trained model or deployment yet.
+**Milestone 2** provides a reproducible, local NYC 311 sample of 8,372 requests for structured analysis. No verified citizen narratives are included. No model has been trained or application deployed.
+
+Read the [dataset register and acquisition instructions](docs/datasets/README.md) and [data dictionary](docs/datasets/dictionary.md). To fetch a fresh snapshot outside OneDrive on Windows, run `.\.venv\Scripts\python.exe -m ml.acquire` from the repository root after setup. The standard library handles acquisition. Keep the resulting CSV and manifest private.
 
 ## Run the checks on Windows
 
@@ -36,8 +38,8 @@ Ruff uses the Python 3.12 rules in `pyproject.toml`. The local editor formats Py
 
 ```powershell
 $ruff = (Get-ChildItem "$HOME\.vscode\extensions\charliermarsh.ruff*\bundled\libs\bin\ruff.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
-& $ruff check backend tests
-& $ruff format --check backend tests
+& $ruff check backend ml tests
+& $ruff format --check backend ml tests
 ```
 
 Linting flags mistakes such as unused imports. The formatting check reports inconsistent layout without rewriting files.
@@ -57,8 +59,9 @@ Use a fresh terminal for this exercise. The default is development. Unknown sett
 ## Repository guide
 
 - `backend/` contains configuration and will house FastAPI.
-- `frontend/`, `ml/` and `notebooks/` reserve space for React, reusable model code and experiments.
-- `tests/` verifies configuration with isolated environment variables.
+- `ml/acquire.py` validates and stores a bounded public dataset snapshot.
+- `frontend/` and `notebooks/` reserve space for React and experiments.
+- `tests/` verifies configuration and acquisition offline.
 - [Architecture](docs/architecture.md) explains the proposed design.
 - [Roadmap](ROADMAP.md) tracks milestones against the [original specification](PROJECT_SPEC.md).
 - [Contributor instructions](AGENTS.md) describe scope and review rules.

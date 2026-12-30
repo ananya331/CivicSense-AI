@@ -9,7 +9,7 @@ Each unchecked item requires separate approval. Testing, security review, learni
 
 ## First working MVP
 
-- [ ] M2 — Verify public data terms and fields. Acquire a small reproducible subset. Check whether citizen text and independent labels exist.
+- [x] M2 — [Dataset register and snapshot](docs/datasets/README.md). Verified 8,372 NYC 311 requests and 17 passing tests. Genuine labelled English citizen text remains unverified. Keep manual category selection available. M3 awaits approval.
 - [ ] M3 — Clean and split data. Explore missingness, imbalance and distributions with Python, NumPy, Pandas and plots. Document quality and leakage risks.
 - [ ] M4 — Compare category rules with TF-IDF and logistic regression if eligible text exists. Record metrics, mistakes and limitations. Otherwise retain manual selection and document the label gap.
 - [ ] M5 — Build a FastAPI and PostgreSQL complaint workflow with migrations, authentication, ownership checks and reviewer status history.
