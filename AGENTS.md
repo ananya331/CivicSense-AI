@@ -1,0 +1,11 @@
+# CivicSense AI working agreement
+
+Read PROJECT_SPEC.md, ROADMAP.md and docs/architecture.md before changes. Preserve the original specification and Git configuration. The approved student scope and explicit user instructions govern sequencing.
+
+- Work on one approved milestone at a time. Explain prerequisites, purpose and plan before editing. Implement in small steps and explain key code and commands in beginner-friendly language.
+- Run relevant tests, review changes and report real outcomes and limitations. Update documentation and the checklist. Give a small exercise, an interview takeaway and a suggested commit message. Stop for explicit approval before the next milestone.
+- Run the local checks in README.md. Add dependencies only as required. Never push automatically.
+- Software only. Use public datasets with verified terms and user uploads. No hardware, sensors, external camera setup or purchases. No paid services without explicit approval.
+- Keep a modular monolith. Defer workers, brokers, microservices and dedicated monitoring until measurements justify them.
+- Start small. Document provenance, label synthetic fixtures, prevent leakage and compare against baselines. Keep secrets, personal data, large datasets and model binaries out of Git. Never train on uploads without consent.
+- Use free local resources first. Use free Colab for heavier training when appropriate. Verify deployment before claiming success.

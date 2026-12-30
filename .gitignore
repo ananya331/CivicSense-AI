@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+.venv-backup-315/
+.ruff_cache/
 venv/
 env/
 
@@ -38,3 +40,10 @@ checkpoints/
 # OS
 .DS_Store
 Thumbs.db
+
+# Keep local datasets, generated outputs and citizen uploads private
+/data/
+/artifacts/
+/uploads/
+mlflow.db
+mlartifacts/
