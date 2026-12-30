@@ -18,7 +18,12 @@ Each unchecked item requires separate approval. Testing, security review, learni
 Keep the original IDs and acceptance criteria below for traceability. Each step requires approval. This order removes the dependency on obtaining a labelled complaint corpus before building the MVP.
 
 1. [x] M10A — [Dataset card](docs/vision/README.md). Audited 600 Indian RDD2022 training-source pairs and separated 390/99/96 plus 15 quarantined. No verified normal class or route IDs. QR4Change third-party rights unresolved. No training. M10B requires approval.
-2. M10b — If eligible images exist, compare a small CNN with transfer learning on potholes, then evaluate localization and cracks separately. Measure precision, recall and detection mAP where relevant. Assess Grad-CAM and unfamiliar images. Otherwise proceed to M5 without predictions.
+2. M10B — Staged pothole classification, pending human review and approval.
+   - [x] Verify source and split checksums. Build and test the [offline review tool](docs/vision/review.md). Inspect package metadata only.
+   - [ ] Complete train and validation reviews. Resolve conflicts and similarity candidates. Check both class counts, diversity and annotation quality. Keep internal test sealed.
+   - [ ] Obtain approval for training dependencies and any separate private cloud transfer. Verify pretrained weight terms before download.
+   - [ ] After suitability and training approval, implement the baseline, small CNN, MobileNetV3 comparison, reproducible loaders, Colab workflow, evaluation, Grad-CAM and inference. Freeze model and threshold before authorized independent test review and one final evaluation. Complete model card and artifact rights review.
+   - [ ] If evidence is insufficient, seek additional licensed reviewed data or proceed with M5 only after approval. Detection and cracks remain separate future evaluations.
 3. M5 → M6 — Build secure Indian reporting and tracking with manual categories, multilingual Unicode submission, optional images, mobile review and a labelled historical map. Keep missing wards selectable manually. No automatic KMC routing.
 4. M10c — Independently validate garbage accumulation images and integrate only evaluated categories. Distinguish visible waste from intent to dump.
 5. M4, M7, M8 and M9 — Resume each as its own consented local labels, paired outcomes, genuine event locations or multilingual relevance judgments become available. Continue offline learning with explicitly separate benchmarks.

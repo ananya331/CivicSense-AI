@@ -48,5 +48,7 @@ Thumbs.db
 /docs/vision/*.jpg
 /docs/vision/*.jpeg
 **/rdd2022-v1-india-600/
+human-review/
+reviews.sqlite3*
 mlflow.db
 mlartifacts/

@@ -1,0 +1,7 @@
+# M10B proposal only. Do not install before review and explicit approval.
+# Windows CPython 3.12 x64, layered on requirements-analysis.txt.
+# Direct Windows CPU-compatible wheels from PyPI. No CUDA toolkit required.
+torch==2.9.1
+torchvision==0.24.1
+scikit-learn==1.7.2
+scipy==1.16.3
