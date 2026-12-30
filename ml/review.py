@@ -102,7 +102,18 @@ def latest(db, reviewer):
     }
 
 
-def record(db, reviewer, row, first, decision, note):
+class Conflict(ValueError):
+    """Another reviewer session saved this alias and image first."""
+
+
+def revision(db, reviewer, row):
+    return db.execute(
+        "SELECT coalesce(max(revision),0) FROM events WHERE reviewer=? AND image=?",
+        (reviewer, row["id"]),
+    ).fetchone()[0]
+
+
+def record(db, reviewer, row, first, decision, note, *, expected=None):
     identity(reviewer)
     if (
         row["split"] not in ALLOWED
@@ -129,6 +140,11 @@ def record(db, reviewer, row, first, decision, note):
         **{k: row[k] for k in ("jpg", "xml", "split_hash")},
     )
     with db:
+        db.execute("BEGIN IMMEDIATE")
+        if expected is not None and revision(db, reviewer, row) != expected:
+            raise Conflict(
+                "A newer decision exists. Reload this image before revising."
+            )
         db.execute(
             """INSERT INTO events
         (reviewer,image,split,first_view,decision,note,saved_utc,provenance)

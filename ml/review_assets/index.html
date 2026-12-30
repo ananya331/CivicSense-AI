@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Road review · CivicSense AI</title>
+<link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>
+</head><body>
+<header><div class="bar">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3">
+<path d="M13 3H3v10M23 3h10v10M3 23v10h10m10 0h10V23"/>
+<path d="M10 26l5-16m11 16-5-16M18 26v-5" stroke="white" stroke-width="2.5"/></svg>CivicSense <span>AI</span></div>
+<div class="account"><span id="alias"></span><button id="logout" hidden>Sign out</button></div>
+</div></header>
+<main>
+<div id="saved" role="status" hidden></div>
+<p id="message" role="alert" hidden></p>
+<section id="login" class="panel" hidden>
+<small>INDIA &nbsp; / &nbsp; PRIVATE WORKSPACE</small>
+<h1>Road image review</h1>
+<p>Enter the temporary access code shown in the laptop terminal.</p>
+<form id="signin" method="post"><label for="code">Access code</label>
+<input id="code" type="password" autocomplete="off" maxlength="64" autocapitalize="none" spellcheck="false" required>
+<button class="primary">Open review</button></form>
+<p id="security"></p></section>
+<div id="work" hidden>
+<section class="heading"><div><small>INDIA &nbsp; / &nbsp; RDD2022</small><h1>Pothole review</h1></div>
+<details><summary id="summary">Progress</summary><div id="counts"></div></details></section>
+<progress id="progress" aria-label="Saved reviews" max="1" value="0"></progress>
+<p role="status" id="finished" hidden>All development images have a saved decision. <button id="restart">Browse reviews</button></p>
+<div id="grid">
+<section class="viewer">
+<div id="stage"><canvas tabindex="0" aria-label="Road photograph. Pinch or use plus and minus to zoom. Drag or use arrow keys to pan."></canvas>
+<div class="rail"><div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Fit</button><button id="plus" aria-label="Zoom in">+</button><button id="full" title="Full screen" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></div>
+<button id="show" hidden>Hide boxes</button></div></div>
+<div class="nav" role="group" aria-label="Photograph navigation"><button id="prev">← Prev</button><button id="resume">Resume</button><button id="next">Next →</button></div>
+<p id="legend" hidden><b>Orange · D40 pothole</b> &nbsp; <strong>Cyan · other code</strong></p>
+</section>
+<section class="panel" id="form">
+<small id="position"></small>
+<h2 id="question">Is a pothole visible?</h2>
+<p id="guide"></p>
+<fieldset id="options" aria-label="Review decision"></fieldset>
+<label for="note">Review note</label>
+<textarea rows="2" id="note" aria-describedby="guide" maxlength="500" placeholder="Explain disagreements. Omit personal details." autocomplete="off"></textarea>
+<button class="primary" id="action">Compare source boxes</button>
+<button id="reload" hidden>Reload current image</button>
+</section></div></div>
+<div id="busy" role="status">Opening workspace…</div>
+</main></body></html>

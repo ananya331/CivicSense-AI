@@ -1,5 +1,7 @@
 # CivicSense AI working agreement
 
+For every interface read and apply [the design system](docs/design-system.md) and [UI engineering and QA guidelines](docs/ui-ux-guidelines.md). Render the changed flow, inspect phone and desktop layouts, test real interactions and states, and report unverified accessibility and device coverage. Use only privacy-safe fixtures for screenshots.
+
 Read PROJECT_SPEC.md, ROADMAP.md and docs/architecture.md before changes. Preserve the original specification and Git configuration. The approved student scope and explicit user instructions govern sequencing.
 
 - Work on one approved milestone at a time. Explain prerequisites, purpose and plan before editing. Implement in small steps and explain key code and commands in beginner-friendly language.

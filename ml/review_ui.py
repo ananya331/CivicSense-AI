@@ -6,7 +6,7 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageDraw, ImageTk
 
-from ml.review import DECISIONS, latest, pending, photograph, record
+from ml.review import DECISIONS, latest, pending, photograph, record, revision
 
 
 class Reviewer:
@@ -84,6 +84,7 @@ class Reviewer:
 
     def move(self, delta):
         if self.discard():
+            self.done = latest(self.db, self.alias)
             self.load(
                 (self.index + delta) % len(self.rows)
                 if delta
@@ -93,6 +94,7 @@ class Reviewer:
     def load(self, index):
         self.index = 0 if index is None else index
         self.row = self.rows[self.index]
+        self.expected = revision(self.db, self.alias, self.row)
         self.first = None
         self.focus = None
         self.choice.set("")
@@ -156,6 +158,7 @@ class Reviewer:
                 self.first,
                 self.choice.get(),
                 self.note.get(),
+                expected=self.expected,
             )
         except (ValueError, sqlite3.Error) as error:
             messagebox.showerror("Decision not saved", str(error))

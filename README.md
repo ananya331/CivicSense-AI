@@ -8,7 +8,15 @@ The [NYC 311 register](docs/datasets/README.md) covers 8,372 records retained on
 
 **Milestone 10A** prepared a [600-image Indian RDD2022 subset](docs/vision/README.md) for local annotation research. See the [vision notebook](notebooks/03_india_road_audit.ipynb) and [aggregate chart](docs/vision/road_audit.png). The acquisition command downloads only selected ranges. There is no verified normal-road class, Kolkata-specific validation or trained model. Keep images, annotations and private previews outside Git and OneDrive.
 
-**Milestone 10B · human review in progress.** Follow the [private review guide](docs/vision/review.md). From PowerShell run `.\.venv\Scripts\python.exe -m ml.review --reviewer reviewer01` using a consistent local alias. Training, large installs and transfers remain on hold. The [training pins](requirements-training.txt) are a proposal only.
+**Milestone 10B · Stage 1 approved.** Follow the [private review guide](docs/vision/review.md). From PowerShell run `.\.venv\Scripts\python.exe -m ml.review --reviewer reviewer01` using a consistent local alias. Training, large installs and transfers remain on hold. The [training pins](requirements-training.txt) are a proposal only.
+
+## Private browser review
+
+See the [design system](docs/design-system.md), [UI review checklist](docs/ui-ux-guidelines.md) and synthetic [phone](docs/vision/fixture-phone.png) and [desktop](docs/vision/fixture-desktop.png) previews.
+
+Stage 1 is approved. Human verification is paused pending approval of the mobile update. The laptop-only command is `.\.venv\Scripts\python.exe -m ml.review_web --reviewer reviewer01` (use your existing alias). See the [phone connection and testing guide](docs/vision/mobile.md) before enabling Wi-Fi. Never share the terminal code.
+
+The separate [citizen PWA](docs/architecture.md) is planned for Kolkata first, with a responsive React interface and FastAPI backend.
 
 ## Run the checks on Windows
 

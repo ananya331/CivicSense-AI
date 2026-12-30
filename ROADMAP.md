@@ -4,6 +4,9 @@ Each unchecked item requires separate approval. Testing, security review, learni
 
 ## Foundation
 
+- [x] Establish [design tokens](docs/design-system.md) and [UI acceptance criteria](docs/ui-ux-guidelines.md). Apply them to browser review and inspect synthetic phone and desktop renders.
+- [ ] At M5–M6 verify citizen journeys, administrator role boundaries, multilingual layouts and accessible AI fallback. Repeat visual, performance and security checks for each later UI change.
+
 - [x] M1 — Local Python environment, dependency pins, configuration, repository structure and documentation. Initial tests passed on Python 3.15.3.
 - [x] M1 environment review — Recreated .venv on Windows with 64-bit Python 3.12.10. Six pytest cases passed, pip check reported no broken requirements, and bundled Ruff 0.17.8 passed lint and formatting checks. VS Code workspace defaults configured. M2 awaits approval.
 
@@ -20,6 +23,8 @@ Keep the original IDs and acceptance criteria below for traceability. Each step 
 1. [x] M10A — [Dataset card](docs/vision/README.md). Audited 600 Indian RDD2022 training-source pairs and separated 390/99/96 plus 15 quarantined. No verified normal class or route IDs. QR4Change third-party rights unresolved. No training. M10B requires approval.
 2. M10B — Staged pothole classification, pending human review and approval.
    - [x] Verify source and split checksums. Build and test the [offline review tool](docs/vision/review.md). Inspect package metadata only.
+   - [x] Add [private mobile review](docs/vision/mobile.md) sharing Tkinter decisions and revision checks. Verify simulated layouts.
+   - [ ] Check physical Android Chrome and iPhone Safari on trusted Wi-Fi. Obtain explicit approval before human verification resumes.
    - [ ] Complete train and validation reviews. Resolve conflicts and similarity candidates. Check both class counts, diversity and annotation quality. Keep internal test sealed.
    - [ ] Obtain approval for training dependencies and any separate private cloud transfer. Verify pretrained weight terms before download.
    - [ ] After suitability and training approval, implement the baseline, small CNN, MobileNetV3 comparison, reproducible loaders, Colab workflow, evaluation, Grad-CAM and inference. Freeze model and threshold before authorized independent test review and one final evaluation. Complete model card and artifact rights review.
@@ -32,7 +37,7 @@ Keep the original IDs and acceptance criteria below for traceability. Each step 
 ## Original work items retained
 - [ ] M4 — Compare category rules with TF-IDF and logistic regression if eligible text exists. Record metrics, mistakes and limitations. Otherwise retain manual selection and document the label gap.
 - [ ] M5 — Build a FastAPI and PostgreSQL complaint workflow with migrations, authentication, ownership checks and reviewer status history.
-- [ ] M6 — Connect React and TypeScript forms, safe optional image uploads and category suggestions. Test submission through review in a browser.
+- [ ] M6 — Build the [mobile-first citizen PWA](docs/architecture.md) with React, TypeScript, Vite and Tailwind. Test multilingual submission through review, optional compressed uploads, denied permissions, AI failure, accessibility, installation, updates and offline privacy on Android, iOS and desktop.
 
 ## AI extensions
 

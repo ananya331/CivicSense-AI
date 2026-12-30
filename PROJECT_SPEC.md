@@ -1,5 +1,11 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Mobile-first scope · Kolkata pilot
+
+All current and future interfaces follow the [design system](docs/design-system.md) and [product and engineering standards](docs/ui-ux-guidelines.md). These cover private review, citizen reporting, administration and AI explanations. Require evidence for metrics, accessible alternatives and real-device verification before claiming compatibility.
+
+The independent citizen platform will be a browser-first installable Progressive Web App (PWA) for Android, iOS, tablets and computers. Follow the [mobile architecture and acceptance criteria](docs/architecture.md) for React, TypeScript, Vite, Tailwind CSS, FastAPI REST, PostgreSQL and optional PostGIS. Preserve all original AI/ML objectives. Keep the private training-data reviewer separate from citizen reporting. No government submission is implied.
+
 ## M2B adaptation (current direction)
 
 Build an independent, software-only Indian civic reporting and analytics application. Kolkata, West Bengal is the first demonstration city. Support other Indian municipalities through configuration. Keep the complete learning objectives below. This addendum takes precedence for geography, scope and sequencing. Follow ROADMAP.md and obtain approval before each milestone. Use free resources unless explicitly approved.
