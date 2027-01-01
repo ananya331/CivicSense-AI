@@ -10,11 +10,15 @@ The [NYC 311 register](docs/datasets/README.md) covers 8,372 records retained on
 
 **Milestone 10B · Stage 1 approved.** Follow the [private review guide](docs/vision/review.md). From PowerShell run `.\.venv\Scripts\python.exe -m ml.review --reviewer reviewer01` using a consistent local alias. Training, large installs and transfers remain on hold. The [training pins](requirements-training.txt) are a proposal only.
 
+## Milestone 5 · Citizen API
+
+The [local backend guide](docs/backend.md) covers PostgreSQL setup, accounts, reports, uploads, API documentation and exercises. Run `.\.venv\Scripts\python.exe scripts/test_postgres.py` with Docker Desktop for a disposable integration run. The Windows launcher below runs the same suite with in-memory backend fixtures. Both are independent of private annotation. M6 remains subject to approval.
+
 ## Private browser review
 
 See the [design system](docs/design-system.md), [UI review checklist](docs/ui-ux-guidelines.md) and synthetic [phone](docs/vision/fixture-phone.png) and [desktop](docs/vision/fixture-desktop.png) previews.
 
-Stage 1 is approved. Human verification is paused pending approval of the mobile update. The laptop-only command is `.\.venv\Scripts\python.exe -m ml.review_web --reviewer reviewer01` (use your existing alias). See the [phone connection and testing guide](docs/vision/mobile.md) before enabling Wi-Fi. Never share the terminal code.
+Mobile review is approved and human verification continues independently. Training remains paused. The laptop-only command is `.\.venv\Scripts\python.exe -m ml.review_web --reviewer reviewer01` (use your existing alias). See the [phone connection and testing guide](docs/vision/mobile.md) before enabling Wi-Fi. Never share the terminal code.
 
 The separate [citizen PWA](docs/architecture.md) is planned for Kolkata first, with a responsive React interface and FastAPI backend.
 
@@ -31,7 +35,7 @@ For a fresh clone, install Git and 64-bit Python 3.12 (tested with CPython 3.12.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-analysis.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-analysis.txt -r requirements-backend.txt
 ```
 
 If the Windows Python alias fails, substitute the installed interpreter's full path. On this development machine the creation command was
@@ -58,7 +62,7 @@ Linting flags mistakes such as unused imports. The formatting check reports inco
 
 ## Configuration
 
-No secrets or services are needed. `.env.example` documents the optional setting. Python reads the process environment directly, so copying a file to `.env` alone has no effect.
+The default tests need no secrets or running services. The API needs an explicit local PostgreSQL URL. `.env.example` documents the optional setting. Python reads the process environment directly, so copying a file to `.env` alone has no effect.
 
 ```powershell
 $env:CIVICSENSE_ENV = "test"
@@ -70,10 +74,10 @@ Use a fresh terminal for this exercise. The default is development. Unknown sett
 
 ## Repository guide
 
-- `backend/` contains configuration and will house FastAPI.
+- `backend/` contains the FastAPI application, database schema and Alembic migrations.
 - `ml/acquire_india.py` saves Kolkata geography. `ml/acquire.py` preserves the NYC benchmark.
 - `ml/road_source.py`, `ml/road_audit.py` and `ml/road_figures.py` acquire and inspect Indian imagery. Notebooks explain the analysis. React work is pending.
-- `tests/` verifies configuration and acquisition offline.
+- `tests/` covers configuration, data, annotation and citizen API behaviour.
 - [Architecture](docs/architecture.md) explains the proposed design.
 - [Roadmap](ROADMAP.md) tracks milestones against the [original specification](PROJECT_SPEC.md).
 - [Contributor instructions](AGENTS.md) describe scope and review rules.

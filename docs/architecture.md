@@ -1,11 +1,32 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Decision 004 — Independent citizen backend, implemented in M5
+
+One local Uvicorn process runs the FastAPI factory. Pydantic checks data at the HTTP boundary. SQLAlchemy binds values in queries. Psycopg connects to a small PostgreSQL pool. Alembic manages versioned schema changes. The [operator guide](backend.md) describes the contracts, security boundaries and exercise.
+
+```mermaid
+erDiagram
+    ACCOUNTS ||--o{ SESSIONS : authenticates
+    ACCOUNTS ||--o{ COMPLAINTS : owns
+    COMPLAINTS ||--|{ STATUS_HISTORY : records
+    ACCOUNTS ||--o{ STATUS_HISTORY : changes
+    COMPLAINTS ||--o| PHOTOS : includes
+    ACCOUNTS o|--o{ AUDIT_EVENTS : acts
+    COMPLAINTS o|--o{ AUDIT_EVENTS : concerns
+```
+
+The private reviewer keeps its own Tornado server, credentials, photographs and SQLite database. There is no citizen API access to those files or queues. The API uses loopback bearer sessions in M5. Evaluate same-origin HTTPS, secure cookies and CSRF controls before connecting the PWA. The design below describes future browser behaviour.
+
+Each report stores the location as submitted. A location snapshot preserves historical wording and permits missing ward data. It is not a validated gazetteer. Add versioned jurisdiction references only with authoritative coverage. No automatic city routing. Store one sanitized JPEG in a separate row for this small local volume. Move to dedicated private object storage only if measured database growth, backups or retrieval cost justify it.
+
+The optional interfaces in backend/ai.py describe multilingual category suggestions, pothole, road and garbage detections, model limitations, explanations, duration estimates and geographic clustering. Only intake fields enter a suggestion. Never supply final status or closure timestamps at prediction time. Score calibration, consent, validation, versioned persistence and fallbacks require later approval. No model is loaded or called.
+
 ## Decision 003 — Mobile-first citizen PWA (planned)
 
 Kolkata is the first demonstration city. Keep two trust boundaries. The [private reviewer](vision/mobile.md) runs locally with SQLite and has no citizen accounts or offline cache. The future citizen application has no route to that database or dataset.
 
 1. Start with a one-column phone workflow and expand to tablet and desktop layouts. React renders components, TypeScript checks their data shapes, Vite builds the assets and Tailwind CSS handles responsive styling. Use labelled controls, keyboard focus, touch targets, scalable text, high contrast and screen-reader announcements. Test portrait, landscape and slow connections. Provide English, Hindi and Bengali navigation, Unicode complaint text and Hinglish input with manual language/category selection when recognition is uncertain.
-2. One HTTPS FastAPI modular monolith exposes REST resources such as POST /reports and GET /reports/{id}. Use secure registration, login, protected profiles, expiring HttpOnly Secure sessions, CSRF checks, per-record ownership and administrative roles. Store users, reports and status history in PostgreSQL with migrations. Add PostGIS for spatial queries when useful. Validate image size and actual content, strip metadata, keep files private and authorize every read. Never train on uploads without consent.
+2. One HTTPS FastAPI modular monolith exposes REST resources such as POST /complaints and GET /complaints/{case_id}. Use secure registration, login, protected profiles, expiring HttpOnly Secure sessions, CSRF checks, per-record ownership and administrative roles. Store users, reports and status history in PostgreSQL with migrations. Add PostGIS for spatial queries when useful. Validate image size and actual content, strip metadata, keep files private and authorize every read. Never train on uploads without consent.
 3. Offer gallery upload, an optional camera capture action and an explicit location button. Browser permissions let the user grant or refuse device access. Always allow text-only submission and manual address or map pin. Preview and compress images when appropriate, defer maps and charts, paginate history and retry safely with submission IDs. Support manual ward entry including 142–144. Label historical DataMeet boundaries and retain attribution. Provide accessible lists alongside interactive maps.
 4. Suggestions for potholes, other road damage, garbage and complaint category must allow correction and manual submission even on timeout. Keep classification, regression, clustering, multilingual NLP, CNNs, transfer learning, detection, explainability, evaluation and MLOps monitoring in scope. Show citizen history, independent status tracking and dashboards. Give admins review tools and responsive aggregate infrastructure charts with small-count privacy safeguards. Never imply government delivery without an authorized integration.
 5. A Progressive Web App is a website enhanced for installation and intermittent connectivity. A web app manifest describes the name, start URL, standalone display and icons (192 and 512 px, maskable variant and Apple touch icon). Serve over HTTPS. A service worker runs separately from the page and may cache only versioned public shell assets and an offline help page. Keep authenticated pages, API calls, map queries, photos, tokens and personal records out of caches and browser storage. Offline draft support starts with optional language and generic category only, expiring within a day and cleared on logout. Keep sensitive fields in memory, warn before closing and require online confirmation. Never silently queue submissions. Prompt before activating updates, protect unfinished work and retire obsolete caches.
@@ -42,7 +63,7 @@ A single student can trace a request from the form to a database record with one
 
 ## First workflow
 
-1. Authenticate a resident and validate text, chosen category and optional upload. Restrict size and formats, decode safely and strip metadata. Keep files private and store references in PostgreSQL.
+1. Authenticate a resident and validate text, chosen category and optional upload. Restrict size and formats, decode safely and strip metadata. Keep files private and use a separate PostgreSQL photo row for the local MVP.
 2. Save the complaint before attempting a lightweight prediction. Keep the chosen category separate from the model suggestion, version and reviewer correction.
 3. If inference fails or a category is unsupported, preserve manual review. Check ownership and reviewer permissions on every read and update.
 4. Display status history. This student demonstration has no municipal integration.

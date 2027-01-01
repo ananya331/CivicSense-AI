@@ -1,8 +1,8 @@
 # M10B · Human label verification
 
-**Training is blocked.** No human decisions have been supplied at handoff. Use the original [600-image subset](README.md) on this computer. Stay offline during review. No installation, regeneration of splits, new download or upload is needed.
+**Training is blocked.** Use the original [600-image subset](README.md) on this computer. Stay offline during review. No installation, regeneration of splits, new download or upload is needed.
 
-For Android, iPhone, tablet or desktop browsers see the [private mobile guide](mobile.md). Both interfaces share revisions. Human review remains paused until approval.
+For Android, iPhone, tablet or desktop browsers see the [private mobile guide](mobile.md). Both interfaces share revisions. Human review continues independently of the citizen backend.
 
 ## PowerShell in the repository root
 

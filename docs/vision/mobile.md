@@ -1,6 +1,6 @@
 # Private road review on a phone or computer
 
-This tool is for the Indian RDD2022 development queue only. Wait for approval before human verification. It needs the prepared local subset and existing analysis environment. No phone app, account registration or extra installation is required. Python 3.12.10, Tornado 6.6.2 and Pillow 13.0.0 were already installed. Tornado provides HTTP handling through the existing Jupyter dependencies. FastAPI remains planned for the [citizen application](../architecture.md).
+This tool is for the Indian RDD2022 development queue only. Human verification is approved and independent of M5. It needs the prepared local subset and existing analysis environment. No phone app, account registration or extra installation is required. Python 3.12.10, Tornado 6.6.2 and Pillow 13.0.0 were already installed. Tornado provides HTTP handling through the existing Jupyter dependencies. FastAPI now supports the [citizen application](../architecture.md).
 
 ## Connect from Windows
 
@@ -18,7 +18,7 @@ This tool is for the Indian RDD2022 development queue only. Wait for approval be
 6. Type the exact terminal URL into Android Chrome or iPhone Safari, for example `http://192.168.1.23:8765/`. Enter the random terminal code on the page. Keep the terminal private, never redirect it to logs or share screenshots. Anyone with this code and network access can act as that alias. Use one trusted reviewer per launch. Restart to rotate the code or change alias.
 7. Sign out on each device and press Ctrl+C on the laptop when finished. Sign-out ends that session. Restart invalidates all sessions. Saved work survives both.
 
-## Review after approval
+## Review workflow
 
 Resume opens an outstanding image. Prev and Next browse without saving. Pinch or use + and −, drag to pan, Fit to reset and Full screen to expand within the browser window. Browser bars may remain. With canvas focus use arrows, +, − and 0. Choose independently among pothole present, no visible pothole, uncertain, poor image quality and annotation requires correction. Compare source boxes locks the first choice for this view. Orange marks D40 and cyan marks other codes. Toggle boxes, confirm or revise, and explain disagreements in the note. Avoid personal information.
 
@@ -46,7 +46,7 @@ Repeat on Android Chrome, iPhone Safari, tablet and Windows browser. Record OS, 
 
 - [ ] Check wrong code rejection, sign-in, portrait and landscape, keyboard focus, dark mode, readable labels and no sideways page scrolling.
 - [ ] Check pinch, drag, Fit, expanded view and return. Check notes with the phone keyboard visible.
-- [ ] After approval only, use a genuine review to test blind choice, box alignment, toggle, disagreement validation, cancel discard and save. Never enter dummy decisions in the real database.
+- [ ] Use a genuine review to test blind choice, box alignment, toggle, disagreement validation, cancel discard and save. Never enter dummy decisions in the real database.
 - [ ] Verify the same alias sees progress in Tkinter and after restart. Check sign-out, Back, timeout and connection loss. Use isolated tests for competing writes.
 
 ### Practice and interviews
