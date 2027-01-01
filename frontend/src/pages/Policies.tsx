@@ -1,0 +1,68 @@
+import { Next, Page } from '../components/Page'
+const privacy = [
+  [
+    'What the site uses',
+    'Drafts stay in this tab. The site does not upload your photo, description or location. It does not request GPS access. Leaving the report page clears your draft. A camera app may save its own copy on your device.',
+  ],
+  [
+    'On your device',
+    'The theme switch stores one appearance preference in local storage. Clear this site’s browser data to reset it. Category links can appear in your browser history. Never put personal details in a URL.',
+  ],
+  [
+    'External links',
+    'GitHub, DataMeet and licence links lead to other websites. Their own privacy practices apply when you follow them. Avoid sharing personal information in public issues.',
+  ],
+  [
+    'Scope of this policy',
+    'This notice covers the public guide and local report preparation. We will update the notice before connecting citizen accounts.',
+  ],
+]
+const terms = [
+  [
+    'Use of the guide',
+    'Use the material to prepare observations about public infrastructure. This site does not submit an official complaint or offer an emergency response.',
+  ],
+  [
+    'Independent status',
+    'CivicSense AI is independent. It has no automatic municipal integration and makes no promise of inspection, response time or repair.',
+  ],
+  [
+    'Location information',
+    'The Kolkata reference uses historical data with gaps and overlaps. Check current boundaries with the responsible authority before relying on them.',
+  ],
+  [
+    'Responsible participation',
+    'Respect privacy and avoid publishing identifying details. Follow the linked licence when reusing the historical ward figure.',
+  ],
+]
+function Policy({ title, sections }: { title: string; sections: string[][] }) {
+  return (
+    <Page
+      title={title}
+      description={
+        title +
+        ' for the independent CivicSense AI public guide and its historical city information.'
+      }
+    >
+      <article className="reading">
+        <p className="eyebrow">Public website</p>
+        <h1>{title}</h1>
+        {sections.map(([name, body], i) => (
+          <section key={name}>
+            <h2>
+              {i + 1}. {name}
+            </h2>
+            <p>{body}</p>
+          </section>
+        ))}
+        <Next to="/contact">Questions about this policy</Next>
+      </article>
+    </Page>
+  )
+}
+export function Privacy() {
+  return <Policy title="Privacy policy" sections={privacy} />
+}
+export function Terms() {
+  return <Policy title="Terms" sections={terms} />
+}

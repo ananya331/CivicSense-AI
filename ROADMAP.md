@@ -1,5 +1,39 @@
 # CivicSense AI roadmap
 
+## Proposed product work
+
+Planning only. **M6B secure authentication remains next**, subject to approval. These checkpoints refine existing milestones without authorizing implementation. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.
+
+| Proposed checkpoint | Dependency and deliverable | Evidence required before enabling |
+|---|---|---|
+| M6B | Establish browser identity and ownership on the M5 API. | Two-account isolation, CSRF, revocation, recovery and security gates below. |
+| M6C first | Save and retrieve private manual reports and optional sanitized photos. Explain current citizen benefits on public pages. | Retry creates one report. Denied camera, missing GPS and unavailable AI still permit reporting. |
+| M6C assistance | After ownership checks, preview and copy details, draft email, offer printable PDF and reviewed KMC links. Record a private reference and dated follow-up notes. | Verify destinations, multilingual output and redaction. No automatic transmission. Another user cannot access exports or references. |
+| M6C follow-up | Extend the single-photo design with private dated follow-up evidence and side-by-side comparison. | Rehearse migration and rollback. Test quotas, deletion and independent evidence states. A new photo cannot imply repair. |
+| M6D | Add scoped administrator workspace, manual reversible issue grouping, review history and protected aggregate downloads. | Test permissions, unlinking, audit, suppression and report versus issue counts. No invented metrics. |
+| M6E | Verify multilingual handoff, accessibility and PWA privacy across devices. | Inspect real phone PDF output, permission denial, offline storage and logout. |
+| M8 | Once authorized locations and dates suffice, compare grids and DBSCAN, examine recurrence, hotspots, ward and category trends. | Assess spatial stability, missingness, boundary validity and privacy before publishing any aggregate. |
+| M9 | With reviewed pairs, evaluate proximity, category and time matching. Add text and later image similarity only if they improve retrieval. | Measure missed matches and false links on held-out incidents. Require reviewer confirmation for every link. |
+| M4 and M10 | Resume classification and vision independently as eligible labels arrive. | Compare baselines, language and geography slices, unsupported inputs and explanation quality. Keep garbage separately gated. |
+| M11 | Integrate evaluated suggestions, corrections, explanations and reviewable priority recommendations. | Check fallback, calibration, bias, override history and reviewer agreement. No autonomous routing. |
+| M12–14 | Version data, rules and models. Monitor drift and rehearse rollback before approved release. | Apply all existing security gates and demonstrate provenance, limitations and failure handling. |
+
+**Feasibility.** Report preparation and personal follow-up can deliver value before any model or citywide dataset exists. Start with one owned report and a user-controlled handoff. Defer automated matching, citywide conclusions and predictive ranking until appropriate evidence exists. M7 still needs genuine paired outcomes. Historical geography cannot fill that gap.
+
+Before implementing each checkpoint update the threat model and risk register for new data flows, including clipboard and PDF disclosure, external links, cross-owner matches, photo retention and aggregate reconstruction. Record test evidence and unresolved risks. Use only privacy-safe labelled fixtures for portfolio walkthroughs.
+
+## Mandatory security work across milestones
+
+- [x] M6A document [controls](docs/security/README.md), threats, [open risks](docs/security/risk-register.md), incident handling and release gates. Preserve local-only drafts and regression tests.
+- [ ] Every change including earlier milestone fixes must update affected threats, tests and evidence. Review unresolved risks with the second contributor.
+- [ ] M6B verify sessions, CSRF, abuse resistance, account recovery, email verification and restricted database roles. Keep public registration closed pending verification.
+- [ ] M6C test cross-account denial, private uploads, consent, redaction, retention and deletion.
+- [ ] M6D verify admin MFA, scope, audit integrity and aggregate privacy.
+- [ ] M6E verify browser headers, offline isolation, logout and denied permissions on desktop, Android and iPhone.
+- [ ] M4 and M7–12 review provenance, consent, safe loading, inference limits, leakage and fallback before each model change.
+- [ ] M13 consolidate earlier checks, compare hosting costs, rehearse incident response, restore and rollback in isolated staging.
+- [ ] M14 complete [every release gate](docs/security/deployment-checklist.md) before public deployment. Continue [maintenance](docs/security/incident-response.md) after launch.
+
 Each unchecked item requires separate approval. Testing, security review, learning exercises and documentation accompany every milestone.
 
 ## Parallel work after mobile approval
@@ -8,7 +42,13 @@ Each unchecked item requires separate approval. Testing, security review, learni
 - [x] M5B — Register and authenticate citizens, protect profiles and separate administrator privileges.
 - [x] M5C — Submit and track multilingual reports, attach a private photo, inspect history and audit actions without AI.
 - [x] M5D — Exercise [API contracts](docs/backend.md), PostgreSQL permissions, concurrent writes, server health and migration reversibility on temporary infrastructure.
-- [ ] Obtain approval for M6. Keep the citizen PWA separate from the private reviewer.
+- [x] M5 approved. M6A public website refined with [dedicated routes](docs/frontend.md), searchable help, historical reference, theme and navigation checks and a [design review gallery](docs/preview/README.md).
+- [x] M6A photo-first refinement — local photo validation and preview, manual category, description and location, with no network submission.
+- [ ] Obtain explicit design approval before M6B. Keep private review independent.
+- [ ] M6B — Registration, sessions, role restrictions, persistent development PostgreSQL and restart checks.
+- [ ] M6C — Citizen dashboard, guided submission, safe upload retry, historical maps and complaint tracking.
+- [ ] M6D — Administrator queue, full-dataset aggregates, status changes and audit history.
+- [ ] M6E — English, Hindi and Bengali UI, installable public shell, privacy and full-stack device QA.
 
 ## Foundation
 

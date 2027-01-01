@@ -1,5 +1,21 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Decision 005 — Public React entry point (M6A)
+
+The public layout wraps dedicated pages with shared navigation, appearance controls, footer and browser history. Public categories have details under /categories/:category. Keep the guide separate from citizen submission. The complete public map is in the [frontend guide](frontend.md).
+
+### Reserved paths, excluded from public navigation
+
+| Experience | Paths | Access and layout |
+|---|---|---|
+| Identity (B) | `/login`, `/register` | Public sign-in and citizen registration. Introduce Login in the header only when available. |
+| Citizen (C) | `/dashboard`, `/complaints`, `/complaints/:id`, `/my-map`, `/profile`, `/settings` | Protected mobile navigation for dashboard, reporting, history and profile. Show only the citizen’s own locations. Extend the existing public `/report` draft with authorized submission only after sign-in is implemented. |
+| Administrator (D) | `/admin`, `/admin/complaints`, `/admin/complaints/:id`, `/admin/analytics`, `/admin/map`, `/admin/audit` | Role-gated management sidebar and compact phone navigation. Validate privileges on every backend request. |
+
+Keep the API namespace separate from browser routes when implementing the same-origin proxy. Reserve client code under src/api for that integration. Add shared request types and utilities when they have real consumers.
+
+The [Stage A application](frontend.md) uses Vite, strict TypeScript, React Router and Tailwind. It serves local public assets and routes only. The separate reporting guide accepts a category ID only. The public `/report` route uses temporary browser state and local file decoding. Do not put descriptions, locations or images in route parameters, persistent storage, analytics or caches. Future inference can consume a validated File after consent, but a suggestion must remain distinct from the user’s confirmed category. Its only persistent browser preference is appearance. Account support, API calls, persistent development database setup, maps, analytics, translations and installation are gated later stages. Keep the reviewer on its independent port and never proxy it through the citizen application.
+
 ## Decision 004 — Independent citizen backend, implemented in M5
 
 One local Uvicorn process runs the FastAPI factory. Pydantic checks data at the HTTP boundary. SQLAlchemy binds values in queries. Psycopg connects to a small PostgreSQL pool. Alembic manages versioned schema changes. The [operator guide](backend.md) describes the contracts, security boundaries and exercise.

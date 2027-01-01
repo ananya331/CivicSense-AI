@@ -2,6 +2,54 @@
 
 ## Mobile-first scope · Kolkata pilot
 
+### Proposed product direction · awaiting approval
+
+Build an independent AI-assisted civic infrastructure intelligence platform. A citizen should be able to document an issue once, prepare a report for the appropriate channel and keep evidence of what happened next. Platform administrators should be able to identify recurring problems and explain review decisions. They have no municipal authority. See the [proposed sequence](ROADMAP.md#proposed-product-work).
+
+Public copy should lead with actions available today. Stage 6A supports preparing a temporary photo-first draft with manual details. Leaving can erase it. Describe private tracking, exports, follow-ups and AI as planned until verified. No government submission, repair guarantee or live model is implied.
+
+#### Citizen evidence and official assistance
+
+Keep the existing modular monolith. A complaint remains an owned original observation with its own status history. Add proposed child records through reviewed migrations for follow-up observations and external references. Preserve the existing single original photo. Associate optional private photos with dated follow-ups so later evidence never overwrites the original. Record observation time separately from entry time, actor, source and correction history. Apply retention and deletion to derived records too.
+
+Show separate evidence streams, each allowed to be unknown.
+
+| Stream | Required evidence and limit |
+|---|---|
+| Citizen-reported change | Dated note and optional photo describing improved, unchanged, worse or uncertain conditions. |
+| Platform review | Authorized reviewer action with reason and time. Closing a platform case cannot establish a repair. |
+| Authority acknowledgement | Record authority, channel, date and private reference. Label citizen-entered details unverified. Require reviewed acknowledgement evidence before attributing a response to an authority. |
+| Independently verified repair | Require a documented verification method, independent verifier, evidence and date. Leave unavailable until an approved process exists. |
+
+Offer side-by-side before and after views with dates and captions. Different angles, weather and lighting can obscure changes. Images alone cannot establish repair. Keep follow-up history usable without photos.
+
+**Kolkata channel review · 2027-01-01.** KMC's [published procedure](https://www.kmcgov.in/KMCPortal/jsp/ComplaintProcedure.jsp) describes online grievances, paper forms at designated counters and status enquiries using a complaint number. The [grievance page](https://www.kmcgov.in/KMCPortal/jsp/ComplaintSearch.jsp) offers search and form links. The [KMC homepage](https://www.kmcgov.in/KMCPortal/HomeAction.do) links to [Grievance KMC 2.0](https://kmc.wb.gov.in/citizen/language-selection). The destination could not be inspected in this review. No filing, lookup or delivery was tested. No general complaint email recipient, integration or API is assumed.
+
+Maintain a reviewed municipal directory with jurisdiction, purpose, HTTPS destination, source, last check and reviewer. Recheck destinations and redirects before enabling and periodically thereafter. Hide stale or uncertain links and retain copyable instructions. Never pass report data in links or referrers. Let citizens choose jurisdiction and visit the official service themselves.
+
+Generate a previewable, editable email subject and body, copyable plain text and a printable complaint PDF with issue, observation date, chosen location detail, description, requested action and optional evidence list. Mark it citizen-prepared. Keep contact details, precise coordinates, references and photos out by default. Support Bengali, Hindi and English text including Hinglish. Test script shaping and pagination. Require explicit selection before copying or downloading, warn about shared devices, escape untrusted text and block remote content. No automatic sending, portal submission, scraping or status synchronization. Require separate authorization for any future transmission.
+
+#### From observations to infrastructure intelligence
+
+1. **Find possible duplicates.** Shortlist by compatible category, distance in metres and time window. Tune by category on reviewed pairs. Compare with a simple baseline before adding multilingual text similarity or optional consented image similarity. Missing inputs reduce evidence. Allow manual review without GPS. Adjacent defects, repeated photos and distinct events at one site are hard cases. Show matching reasons only to scoped reviewers.
+2. **Confirm links.** Store proposed pairs, decision, rationale, reviewer and time. Only human confirmation can group observations under a shared issue. Keep ownership, histories and access separate. Support audited unlinking and rejection. Never discard a report or reveal another citizen's data. Prevent retry duplicates separately using submission IDs.
+3. **Measure patterns.** Count reports and confirmed distinct issues separately. Mark unresolved groupings. Distinguish persistent reports from recurrence after documented improvement or a separately reviewed new episode. State date window, time zone, category, location coverage, sample size and missing data. Reporting volume depends on participation and cannot establish prevalence.
+4. **Map responsibly.** Use authorized incident locations only. Compare coarse grid counts with DBSCAN using metric distances, inspect noise and sensitivity to radius and minimum neighbours. Require sufficient coverage and stability before displaying hotspots. Use verified versioned ward geography for current summaries. Keep unknown wards separate. Historical DataMeet polygons cover 141 wards and omit 142–144. Never substitute vertices, test fixtures or overseas benchmarks for Kolkata observations.
+5. **Support decisions.** Give platform administrators scoped queues for possible matches, follow-ups and recurring issues, category and time trends, ward summaries, hotspots and downloadable aggregate reports. Restrict precise evidence to authorized case review. Suppress small groups and combinations that enable reconstruction across filters or exports. Recheck authorization on download, neutralize spreadsheet formulas and audit exports. Show insufficient evidence when data is sparse.
+6. **Explain priority.** Begin with a reviewed rubric using documented hazard, obstruction, persistence and evidence quality. Show reasons, missing evidence and uncertainty. Avoid ranking by popularity, neighbourhood or photo availability. Require human decisions with recorded overrides. Compare with independent reviewer judgements and examine geographic disparities before use. No dispatch or official urgency claims.
+
+#### AI acceptance criteria
+
+Keep user-selected categories and corrections separate from versioned suggestions. Evaluate pothole detection and road damage classification on reviewed, licensed Indian data. Gate garbage detection independently. Evaluate multilingual classification on genuine labelled text by language and code-mixing. Show supported explanations, validated confidence only where calibrated, and allow confirmation, correction or abstention. Manual reporting must work through outages. Never reuse submissions or corrections for training without separate consent and review.
+
+Use grouped and time-separated evaluation to keep related incidents out of both training and evaluation simultaneously. Compare against simple baselines. Record detection precision and recall, classification macro-F1 by language, duplicate candidate recall and false links, and priority disagreements. Test access denial, deletion propagation and AI failure. Use clearly labelled fixtures only for demonstrations of workflow. Preserve the original engineering, statistics, AI, explainability, MLOps, DevSecOps and deployment objectives below.
+
+### Mandatory security and privacy addendum
+
+The [security standard](docs/security/README.md), [threat model](docs/security/threat-model.md) and [release gates](docs/security/deployment-checklist.md) apply to every existing and future phase, including desktop, Android and iPhone. They take precedence over conflicting delivery goals. Build and verify controls alongside features. Target applicable OWASP ASVS Level 2 requirements and document gaps. No public launch without evidence, verified staging and explicit owner approval. Maintain the [risk register](docs/security/risk-register.md) and [response procedure](docs/security/incident-response.md) throughout operation.
+
+### Interface requirements
+
 All current and future interfaces follow the [design system](docs/design-system.md) and [product and engineering standards](docs/ui-ux-guidelines.md). These cover private review, citizen reporting, administration and AI explanations. Require evidence for metrics, accessible alternatives and real-device verification before claiming compatibility.
 
 The independent citizen platform will be a browser-first installable Progressive Web App (PWA) for Android, iOS, tablets and computers. Follow the [mobile architecture and acceptance criteria](docs/architecture.md) for React, TypeScript, Vite, Tailwind CSS, FastAPI REST, PostgreSQL and optional PostGIS. Preserve all original AI/ML objectives. Keep the private training-data reviewer separate from citizen reporting. No government submission is implied.

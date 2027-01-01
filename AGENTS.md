@@ -1,5 +1,7 @@
 # CivicSense AI working agreement
 
+For every milestone read [SECURITY.md](SECURITY.md) and the [mandatory controls](docs/security/README.md) before changes. Identify affected data and trust boundaries, implement relevant controls with the feature, test denial and failure cases and update the [risk register](docs/security/risk-register.md) with actual evidence and limitations. Preserve independent branding, licences and attribution. Use individual accounts and reviewed changes. Never expose the laptop, reviewer or private databases. No unauthorized scans, paid services or significant installations. Block public release on missing gates or unresolved high or critical risk. Require explicit owner approval before deployment.
+
 For every interface read and apply [the design system](docs/design-system.md) and [UI engineering and QA guidelines](docs/ui-ux-guidelines.md). Render the changed flow, inspect phone and desktop layouts, test real interactions and states, and report unverified accessibility and device coverage. Use only privacy-safe fixtures for screenshots.
 
 Read PROJECT_SPEC.md, ROADMAP.md and docs/architecture.md before changes. Preserve the original specification and Git configuration. The approved student scope and explicit user instructions govern sequencing.

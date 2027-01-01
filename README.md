@@ -10,6 +10,12 @@ The [NYC 311 register](docs/datasets/README.md) covers 8,372 records retained on
 
 **Milestone 10B · Stage 1 approved.** Follow the [private review guide](docs/vision/review.md). From PowerShell run `.\.venv\Scripts\python.exe -m ml.review --reviewer reviewer01` using a consistent local alias. Training, large installs and transfers remain on hold. The [training pins](requirements-training.txt) are a proposal only.
 
+## Milestone 6A · Public website
+
+[Review all public screens](docs/preview/README.md) · [Routes and architecture](docs/frontend.md) · [Contributor workflow](CONTRIBUTING.md)
+
+From the project root use `Set-Location frontend`, then `npm.cmd ci` for a fresh checkout and `npm.cmd run dev`. Open [the local preview](http://127.0.0.1:5173/). Read the [design walkthrough, test commands and screenshots](docs/frontend.md). Use `/report` to prepare a local photo draft or `/guide` for advice. Stage A never sends the draft, connects to PostgreSQL or accesses private annotation.
+
 ## Milestone 5 · Citizen API
 
 The [local backend guide](docs/backend.md) covers PostgreSQL setup, accounts, reports, uploads, API documentation and exercises. Run `.\.venv\Scripts\python.exe scripts/test_postgres.py` with Docker Desktop for a disposable integration run. The Windows launcher below runs the same suite with in-memory backend fixtures. Both are independent of private annotation. M6 remains subject to approval.
@@ -76,7 +82,7 @@ Use a fresh terminal for this exercise. The default is development. Unknown sett
 
 - `backend/` contains the FastAPI application, database schema and Alembic migrations.
 - `ml/acquire_india.py` saves Kolkata geography. `ml/acquire.py` preserves the NYC benchmark.
-- `ml/road_source.py`, `ml/road_audit.py` and `ml/road_figures.py` acquire and inspect Indian imagery. Notebooks explain the analysis. React work is pending.
+- `ml/road_source.py`, `ml/road_audit.py` and `ml/road_figures.py` acquire and inspect Indian imagery. Notebooks explain the analysis. The public React interface lives in `frontend/`.
 - `tests/` covers configuration, data, annotation and citizen API behaviour.
 - [Architecture](docs/architecture.md) explains the proposed design.
 - [Roadmap](ROADMAP.md) tracks milestones against the [original specification](PROJECT_SPEC.md).

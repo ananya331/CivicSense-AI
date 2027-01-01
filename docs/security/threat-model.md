@@ -1,0 +1,22 @@
+# Threat model
+
+Scope includes anonymous visitors, citizens, administrators, contributors, compromised accounts and malicious files or dependencies. Protect identity, private reports, location, photos, review decisions, credentials, service availability and model integrity. Assume hostile clients and unreliable networks.
+
+## Data flow and trust boundaries
+
+Today the public Stage 6A browser holds local drafts. It has no submission connection. M5 is a separate development API. In future the same-origin HTTPS entry point will route public assets and API requests separately. Only the API may access private PostgreSQL and photo storage. Only reviewed releases may reach inference. The annotation server and training data stay isolated from public routing, CI and citizen uploads.
+
+| Boundary and abuse case | Required proof before enabling the flow | Risk |
+|---|---|---|
+| File chooser to browser. A large image exhausts memory or a draft survives navigation. | Reject oversized and malformed files, release URLs and inspect network, storage and history on real devices. | R1 |
+| Browser to session. An attacker reuses a fixed session or forges a write. | Old tokens fail after rotation, expired sessions fail and missing CSRF proof denies writes. | R2 |
+| Citizen to API. A changed identifier reveals another person's history or assigns admin rights. | Two synthetic users cannot cross-read or write, including nested objects and lists. | R3 |
+| Multipart input to decoder and storage. A file consumes resources or reveals GPS. | Bound decode, verify sanitized output, deny public retrieval and test quota failure. | R4 |
+| Private records to maps, caches or logs. A small group identifies a resident. | Inspect redacted logs, offline state after logout and sparse map output. | R5 |
+| Runtime to database. Excess permissions allow schema or audit changes. | Denied operations under runtime credentials and isolated restore drill. | R6 |
+| Contributor to build. A dependency or credential leak compromises a release. | Review pins, redacted history scans, artifact provenance and CI permissions. | R7 |
+| Internet to hosting. Misrouting exposes review, admin or development services. | Review routes, TLS, headers and private networks on approved staging. | R8 |
+| Training to inference. Poisoned inputs or a replaced model mislead citizens. | Reject unexpected artifacts and verify manual fallback. | R9 |
+| Untrusted requests to API. Floods, injected input or outbound fetches exhaust or expose services. | Verify validation, bounded concurrency, safe errors, egress restrictions and timeouts. | R10 |
+
+Revisit after new data classes, permission changes, external integrations, incidents or architecture changes. Record newly discovered abuse cases and assign a risk owner before merge.
