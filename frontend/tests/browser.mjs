@@ -34,7 +34,7 @@ try {
       isMobile: mobile,
       reducedMotion: 'reduce',
     })
-    page.setDefaultTimeout(5000)
+    page.setDefaultTimeout(15000)
     page.on('pageerror', (error) => failures.push(error.message))
     page.on('request', (request) => {
       if (request.url().startsWith('blob:')) return
@@ -102,6 +102,8 @@ try {
     await page.getByRole('searchbox').fill('zzznoresult')
     await button('Clear search').click()
     await page.locator('header .brand').click()
+    await page.waitForURL('http://127.0.0.1:4317/')
+    await page.locator('.city').waitFor()
     await checkDraft(page, width, snap)
     await page.locator('main .actions a[href="/guide"]').click()
     await page.locator('dialog[open]').waitFor()

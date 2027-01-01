@@ -1,5 +1,7 @@
 # M5 · Independent citizen reporting API
 
+**Historical M5 guide.** Use the [M6B contract and startup guide](authentication.md) for current development. The bearer examples below apply only to legacy fixtures.
+
 The laptop hosts a local learning application for Kolkata. Submitting a report changes this platform only. No authority is contacted. Human image verification can continue in another terminal. No part of the server needs the review data, a GPU or a trained model.
 
 ## Try it without keeping any citizen data

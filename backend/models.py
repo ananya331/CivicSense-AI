@@ -34,6 +34,15 @@ class User(Base):
     )
 
 
+class Challenge(Base):
+    __tablename__ = "challenges"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    email: Mapped[str] = mapped_column(String(254))
+    purpose: Mapped[str] = mapped_column(String(8))
+    expires: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (UniqueConstraint("email", "purpose"),)
+
+
 class Login(Base):
     __tablename__ = "sessions"
     digest: Mapped[str] = mapped_column(String(64), primary_key=True)

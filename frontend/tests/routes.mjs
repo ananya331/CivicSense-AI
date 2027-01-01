@@ -54,7 +54,8 @@ export async function checkRoutes(page, width, capture, output) {
       )
     for (const target of meta.links)
       assert.ok(
-        paths.includes(target) ||
+        ['/login', '/register'].includes(target) ||
+          paths.includes(target) ||
           ids.some((id) => target === '/guide/' + id) ||
           target.startsWith('/assets/'),
         target,

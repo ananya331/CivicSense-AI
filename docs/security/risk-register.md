@@ -18,3 +18,17 @@ Baseline 2027-01-01 · M6A working tree. All rows open. Severity estimates poten
 Baseline local checks passed for 77 Python tests, 5 frontend unit tests, Ruff lint and format, TypeScript and ESLint. Browser evidence is from the preceding Stage 6A run. No security scanner results were collected in this documentation pass.
 
 For each change append date, affected revision, named assignee, severity rationale, status, mitigation, evidence location, residual limitation, due milestone and reviewer. Keep sensitive details private. Close only after a linked retest. Reopen on regression. For lower risks record explicit owner acceptance and review date. Mark inapplicable features with evidence of isolation and revisit before enabling them.
+
+## M6B · Local authentication review
+
+Open risks from the M6A baseline remain release blockers. Evidence below supersedes earlier gaps only for the local configuration. Review by the second contributor is pending.
+
+| Risk and owner | Control and local evidence | Remaining work |
+|---|---|---|
+| R2 high · identity author | tests/test_browser_auth.py covers Argon2id, two cookie modes, CSRF rejection, rotation, expiry, account and client throttles, recovery, replay and revocation. frontend/tests/auth.mjs checks the integrated flow. | Synthetic addresses only. Plaintext delivered codes persist in the local mailbox. Verify provider, secure mailbox lifecycle, enumeration timing, breached-password checks, idle expiry, proxy trust, cross-worker limits and MFA before public use. |
+| R3 high · API author | Direct citizen and admin access denial and extra role fields tested. Browser return paths restricted by role. | Full cross-account resource matrix and admin MFA remain gated. |
+| R6 high · database maintainer | 0002 and restricted grant checks in scripts/test_postgres.py. Missing SELECT grant fixed. scripts/dev_db.py check verified login after restart and port rediscovery. | Local owner used for migrations. Protect plaintext user-profile configuration. Review production grants, backup, restore and readiness under load. |
+| R7 critical · maintainers | npm audit returned zero findings. Selected working-tree key and token patterns checked without printing values. | No Gitleaks history scan or complete transitive Python assessment. CI and branch settings still unverified. |
+| R11 moderate · dependency maintainer | [Pillow ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) returned for Pillow 13.0.0 among 12 direct backend pins. No ImageMath references found in project Python. Upload processing allowlists JPEG and PNG. | No patched release listed at review. Avoid affected operations, track upstream, update both requirement snapshots when available and retest upload and image workflows. Keep open for review. |
+
+M6B verification on feature/secure-browser-auth before commit — 85 tests passed locally and against disposable PostgreSQL 17.12, including runtime restrictions and migration round trip. Five frontend unit tests, type check, lint, production build and both Chrome suites passed. Seven widths in two themes covered five account pages. Earlier navigation timeouts prompted explicit route waits and a 15-second browser test timeout. One registration returned 503 during concurrent checks. Readiness later returned 200 and a fresh full browser run passed. Cause unconfirmed. Investigate reliability before launch. R6 remains open. Physical devices, assistive technology, password-manager autofill and production HTTPS remain unverified.

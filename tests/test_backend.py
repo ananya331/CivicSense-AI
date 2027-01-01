@@ -32,7 +32,7 @@ def client():
             "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
         )
         Base.metadata.create_all(engine)
-    with TestClient(create_app(engine)) as api:
+    with TestClient(create_app(engine, legacy=True)) as api:
         yield api
     engine.dispose()
 
@@ -329,7 +329,7 @@ def test_missing_schema_is_not_ready():
     engine = create_engine(
         "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
     )
-    with TestClient(create_app(engine)) as api:
+    with TestClient(create_app(engine, legacy=True)) as api:
         response = api.get("/health/ready")
         assert response.status_code == 503
         assert "SELECT" not in response.text

@@ -29,7 +29,7 @@ export function Component() {
         <LockKeyhole size={18} />
         <p>
           <b>On this device only.</b> Nothing is uploaded. Leaving this page
-          clears your draft. Submission and tracking aren’t available yet.
+          clears your draft, including when you log in or register. Submission and tracking aren’t available yet.
         </p>
       </div>
       <div key={generation} className="workspace">

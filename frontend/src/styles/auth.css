@@ -1,0 +1,109 @@
+.account-area {
+  background: var(--wash);
+  padding: clamp(20px, 6vw, 72px) 4%;
+}
+.account-panel {
+  max-width: 480px;
+  margin: auto;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  padding: clamp(18px, 4vw, 40px);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.account-panel > svg,
+.account-panel a,
+.pass-field button {
+  color: var(--accent);
+}
+.account-panel h1 {
+  font-size: clamp(26px, 5vw, 32px);
+  letter-spacing: -0.04em;
+  margin: 12px 0 6px;
+}
+.account-panel p,
+.account-panel small {
+  color: var(--text);
+  line-height: 1.55;
+}
+.account-panel form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.account-panel label {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+}
+.account-panel input {
+  display: block;
+  background: var(--paper);
+  font-weight: 400;
+  font-size: 16px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #778599;
+  border-radius: 6px;
+  padding: 11px;
+  margin-top: 6px;
+}
+.pass-field {
+  position: relative;
+}
+.pass-field input {
+  padding-right: 72px;
+}
+.pass-field button {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0 9px;
+}
+.account-panel a,
+.account-submit,
+.account-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.account-submit {
+  justify-content: center;
+  color: white;
+  background: #07685f;
+  min-height: 48px;
+  border-radius: 6px;
+  padding: 8px;
+}
+.account-submit:hover {
+  background: #05534c;
+}
+.account-submit:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+.account-links {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.account-panel a:hover {
+  text-decoration: underline;
+}
+.account-panel .account-note {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.account-panel [role='alert'] {
+  color: #b91c1c;
+}
+.dark .account-panel [role='alert'] {
+  color: #fca5a5;
+}

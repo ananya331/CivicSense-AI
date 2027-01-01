@@ -414,3 +414,29 @@ dialog .advice {
     padding-block: 58px;
   }
 }
+
+.sign-out {
+  min-height: 44px;
+  font-size: 0.91rem;
+  text-align: left;
+  font-weight: 540;
+}
+.sign-out:hover {
+  color: var(--color-signal);
+}
+@media (min-width: 960px) and (max-width: 1150px) {
+  .topbar {
+    width: 96%;
+  }
+  .topbar nav {
+    gap: 11px;
+  }
+  .topbar nav a,
+  .sign-out,
+  .header-action {
+    font-size: 0.81rem;
+  }
+  .header-action {
+    padding-inline: 9px;
+  }
+}

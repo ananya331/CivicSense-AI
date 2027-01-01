@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import accounts, complaints
+from backend import accounts, browser, complaints
 from backend.database import configured_engine
 from backend.models import Base
 from backend.photos import MAX_UPLOAD
@@ -26,7 +26,9 @@ def problem(status: int, message: str, headers=None, fields=None):
     )
 
 
-def create_app(engine: Engine | None = None) -> FastAPI:
+def create_app(
+    engine: Engine | None = None, *, legacy: bool = False, deliver=None
+) -> FastAPI:
     database = engine if engine is not None else configured_engine()
 
     @asynccontextmanager
@@ -42,6 +44,11 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         lifespan=lifespan,
         swagger_ui_parameters={"persistAuthorization": False},
     )
+    if legacy and engine is None:
+        raise ValueError("Legacy lab requires injected fixture engine")
+    app.state.limits = browser.AccountLimits()
+    app.state.legacy = legacy
+    app.state.deliver = deliver or browser.local_delivery
     app.state.engine = database
     app.add_middleware(
         TrustedHostMiddleware,
@@ -52,6 +59,9 @@ def create_app(engine: Engine | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
+        if not legacy and request.method not in {"GET", "HEAD", "OPTIONS"}:
+            if not browser.permitted(request):
+                return problem(403, "Request origin rejected")
         if request.method in {"POST", "PATCH", "PUT"}:
             path = request.url.path.rstrip("/")
             photo = path.endswith("/photo")
@@ -64,7 +74,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             length = request.headers.get("content-length", "0")
             if not length.isdecimal() or len(length) > 10 or int(length) > limit:
                 return problem(413, "Request too large")
-            if path in {"/auth/login", "/auth/register"}:
+            if path.startswith("/auth/") and path != "/auth/logout":
                 hits = attempts.setdefault(
                     request.client.host if request.client else "local", deque()
                 )
@@ -118,6 +128,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             db.execute(select(table).limit(0))
         return {"status": "ready"}
 
+    app.include_router(accounts.legacy if legacy else browser.router)
     app.include_router(accounts.router)
     app.include_router(complaints.router)
     return app
