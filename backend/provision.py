@@ -24,9 +24,9 @@ def main():
         )
         cursor.execute("""
         GRANT USAGE ON SCHEMA public TO civic_api;
-        GRANT SELECT ON accounts, complaints, sessions, status_history, photos, audit_events TO civic_api;
+        GRANT SELECT ON challenges, accounts, complaints, sessions, status_history, photos, audit_events TO civic_api;
         GRANT INSERT(id, name, email, password_hash), UPDATE(name, password_hash) ON accounts TO civic_api;
-        GRANT INSERT, DELETE ON sessions TO civic_api;
+        GRANT INSERT, DELETE ON challenges, sessions TO civic_api;
         GRANT INSERT, UPDATE(status) ON complaints TO civic_api;
         GRANT INSERT ON photos, status_history, audit_events TO civic_api;
         GRANT USAGE ON SEQUENCE audit_events_id_seq, status_history_id_seq TO civic_api;

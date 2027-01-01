@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { Account, destination } from '../app/auth'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Camera, Menu, Moon, Sun, X } from 'lucide-react'
 import { mainLinks } from '../app/navigation'
@@ -23,6 +24,7 @@ export function Header({
   dark: boolean
   toggle: () => void
 }) {
+  const { session, logout, error } = useContext(Account)
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const first = useRef<HTMLAnchorElement>(null)
@@ -51,6 +53,21 @@ export function Header({
               {name}
             </NavLink>
           ))}
+          {session ? (
+            <>
+              <NavLink to={destination(session.user.role, null)}>
+                Account
+              </NavLink>
+              <button className="sign-out" onClick={logout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login">Login</NavLink>
+              <NavLink to="/register">Register</NavLink>
+            </>
+          )}
           <NavLink className="compact-only" to="/report">
             <Camera size={18} /> Report an Issue
           </NavLink>
@@ -78,6 +95,11 @@ export function Header({
           </button>
         </div>
       </div>
+      {error && (
+        <p className="wrap" role="alert">
+          {error}
+        </p>
+      )}
     </header>
   )
 }

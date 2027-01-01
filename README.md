@@ -1,5 +1,7 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+**Stage 6B · Local authentication.** Start the isolated PostgreSQL database, API and frontend with the [account guide](docs/authentication.md). Use synthetic accounts only. Public registration, real email and deployment remain blocked.
+
 An independent student project for Indian cities, starting with Kolkata, West Bengal. The planned mobile-friendly MVP supports multilingual reports, optional images, manual classification, tracking and reviewer analytics. Submission does not contact KMC or any government agency.
 
 **Milestone 3** includes [geospatial analysis and separate benchmark reports](docs/analysis/README.md), [Kolkata notebook](notebooks/01_kolkata.ipynb) and [NYC notebook](notebooks/02_nyc_benchmark.ipynb). The [historical Kolkata reference](docs/datasets/india.md) lacks wards 142–144. No current routing, Indian complaint statistics, fitted model or deployment is claimed. Map credit DataMeet Trust, Pune chapter, [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/).

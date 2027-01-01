@@ -1,5 +1,9 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Decision 006 · Browser identity
+
+[Stage 6B](authentication.md) supersedes the M5 bearer and M6A reserved identity routes below. React calls a same-origin development proxy. FastAPI owns verification, session rotation, CSRF checks and role decisions. PostgreSQL stores credential hashes and expiring digests. A local development mailbox is separate from both Git and the private reviewer. Only interim role views are enabled.
+
 ## Decision 005 — Public React entry point (M6A)
 
 The public layout wraps dedicated pages with shared navigation, appearance controls, footer and browser history. Public categories have details under /categories/:category. Keep the guide separate from citizen submission. The complete public map is in the [frontend guide](frontend.md).

@@ -17,6 +17,17 @@ export const router = createBrowserRouter([
       </main>
     ),
     children: [
+      ...[
+        'login',
+        'register',
+        'verify-email',
+        'forgot-password',
+        'reset-password',
+      ].map((path) => ({ path, lazy: () => import('../pages/Auth') })),
+      ...['dashboard', 'admin'].map((path) => ({
+        path,
+        lazy: () => import('../pages/Workspace'),
+      })),
       { index: true, Component: Home },
       { path: 'categories', Component: Categories },
       { path: 'categories/:category', Component: Category },

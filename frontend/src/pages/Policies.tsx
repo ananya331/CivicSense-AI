@@ -14,7 +14,7 @@ const privacy = [
   ],
   [
     'Scope of this policy',
-    'This notice covers the public guide and local report preparation. We will update the notice before connecting citizen accounts.',
+    'Local account testing uses synthetic @example.org addresses only. Use a made-up name and a unique test password. The local database keeps account details, password hashes and audit events. Codes expire after 15 minutes and remain in a private development mailbox. No external email is sent. A four-hour HttpOnly session cookie supports login. Logout revokes the session. Report drafts stay separate.',
   ],
 ]
 const terms = [

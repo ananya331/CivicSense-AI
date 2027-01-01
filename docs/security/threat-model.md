@@ -20,3 +20,7 @@ Today the public Stage 6A browser holds local drafts. It has no submission conne
 | Untrusted requests to API. Floods, injected input or outbound fetches exhaust or expose services. | Verify validation, bounded concurrency, safe errors, egress restrictions and timeouts. | R10 |
 
 Revisit after new data classes, permission changes, external integrations, incidents or architecture changes. Record newly discovered abuse cases and assign a risk owner before merge.
+
+## M6B local boundary
+
+The browser now reaches FastAPI through the Vite authentication proxy. A hostile origin must fail the explicit origin and custom header checks. Session cookies are host scoped and shared across ports, so trust only local processes and never expose the host. PostgreSQL stores challenges as digests. The development mailbox and configuration under the local Windows profile are sensitive. A person with profile access could recover a synthetic account or access development storage. Use no real data. Restrict admin creation to the owner CLI. Test code replay, purpose mismatch, stale cookies, cross-role access and unauthorized registration on each identity change. The reviewer is never an API upstream.

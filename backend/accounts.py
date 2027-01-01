@@ -1,4 +1,4 @@
-"""Opaque bearer sessions, no credentials in URLs or cookies."""
+"""Shared opaque sessions and isolated M5 bearer compatibility routes."""
 
 import secrets
 from datetime import timedelta
@@ -7,7 +7,7 @@ from typing import Annotated
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +18,7 @@ from backend.database import database
 from backend.models import Audit, Login, User, now
 
 router = APIRouter(tags=["Accounts"])
+legacy = APIRouter(tags=["Legacy lab"])
 DB = Annotated[Session, Depends(database)]
 hasher = PasswordHasher(memory_cost=32768, time_cost=3, parallelism=1)
 dummy = hasher.hash(secrets.token_urlsafe(32))
@@ -38,14 +39,23 @@ def denied() -> HTTPException:
     )
 
 
-def current_user(db: DB, bearer: Bearer) -> User:
-    if bearer is None:
-        raise denied()
-    user = db.scalar(
+def lookup(db: Session, raw: str):
+    return db.scalar(
         select(User)
         .join(Login)
-        .where(Login.digest == digest(bearer.credentials), Login.expires > now())
+        .where(Login.digest == digest(raw), Login.expires > now())
     )
+
+
+def current_user(request: Request, db: DB, bearer: Bearer) -> User:
+    raw = (
+        (bearer.credentials if bearer else None)
+        if request.app.state.legacy
+        else request.cookies.get("civic_session")
+    )
+    if not raw:
+        raise denied()
+    user = lookup(db, raw)
     if user is None:
         raise denied()
     return user
@@ -63,8 +73,12 @@ def administrator(actor: Actor) -> User:
 Admin = Annotated[User, Depends(administrator)]
 
 
-@router.post("/auth/register", response_model=Profile, status_code=201)
+@legacy.post("/auth/register", response_model=Profile, status_code=201)
 def register(body: Registration, db: DB):
+    return create_account(db, body)
+
+
+def create_account(db: Session, body: Registration):
     user = User(
         email=str(body.email).lower(),
         name=body.name,
@@ -81,9 +95,15 @@ def register(body: Registration, db: DB):
     return user
 
 
-@router.post("/auth/login", response_model=Token)
+@legacy.post("/auth/login", response_model=Token)
 def login(body: Credentials, db: DB):
-    user = db.scalar(select(User).where(User.email == str(body.email).lower()))
+    return authenticate(body, db)[0]
+
+
+def authenticate(body: Credentials, db: Session, previous: str | None = None):
+    user = db.scalar(
+        select(User).where(User.email == str(body.email).lower()).with_for_update()
+    )
     password = body.password.get_secret_value()
     try:
         hasher.verify(user.password_hash if user else dummy, password)
@@ -95,18 +115,24 @@ def login(body: Credentials, db: DB):
         raise denied()
     if hasher.check_needs_rehash(user.password_hash):
         user.password_hash = hasher.hash(password)
+    if previous:
+        db.execute(delete(Login).where(Login.digest == digest(previous)))
     raw = secrets.token_urlsafe(32)
     expiry = now() + timedelta(hours=4)
     db.execute(delete(Login).where(Login.expires <= now()))
     db.add(Login(user_id=user.id, digest=digest(raw), expires=expiry))
     db.add(Audit(action="login", actor_id=user.id))
     db.commit()
-    return Token(access_token=raw, expires=expiry)
+    return Token(access_token=raw, expires=expiry), user
 
 
-@router.post("/auth/logout", status_code=204)
+@legacy.post("/auth/logout", status_code=204)
 def logout(actor: Actor, bearer: Bearer, db: DB):
-    db.execute(delete(Login).where(Login.digest == digest(bearer.credentials)))
+    revoke(db, actor, bearer.credentials)
+
+
+def revoke(db: Session, actor: User, raw: str):
+    db.execute(delete(Login).where(Login.digest == digest(raw)))
     db.add(Audit(action="logout", actor_id=actor.id))
     db.commit()
 

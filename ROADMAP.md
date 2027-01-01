@@ -2,7 +2,7 @@
 
 ## Proposed product work
 
-Planning only. **M6B secure authentication remains next**, subject to approval. These checkpoints refine existing milestones without authorizing implementation. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.
+Product direction approved. M6B covers local identity only. Later features still require explicit approval. These checkpoints refine existing milestones without authorizing implementation. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.
 
 | Proposed checkpoint | Dependency and deliverable | Evidence required before enabling |
 |---|---|---|
@@ -26,7 +26,8 @@ Before implementing each checkpoint update the threat model and risk register fo
 
 - [x] M6A document [controls](docs/security/README.md), threats, [open risks](docs/security/risk-register.md), incident handling and release gates. Preserve local-only drafts and regression tests.
 - [ ] Every change including earlier milestone fixes must update affected threats, tests and evidence. Review unresolved risks with the second contributor.
-- [ ] M6B verify sessions, CSRF, abuse resistance, account recovery, email verification and restricted database roles. Keep public registration closed pending verification.
+- [x] M6B local session, CSRF, throttling, recovery, synthetic mailbox and database role checks.
+- [ ] Verify production delivery, idle expiry, distributed limits, HTTPS and MFA before production access.
 - [ ] M6C test cross-account denial, private uploads, consent, redaction, retention and deletion.
 - [ ] M6D verify admin MFA, scope, audit integrity and aggregate privacy.
 - [ ] M6E verify browser headers, offline isolation, logout and denied permissions on desktop, Android and iPhone.
@@ -44,8 +45,9 @@ Each unchecked item requires separate approval. Testing, security review, learni
 - [x] M5D — Exercise [API contracts](docs/backend.md), PostgreSQL permissions, concurrent writes, server health and migration reversibility on temporary infrastructure.
 - [x] M5 approved. M6A public website refined with [dedicated routes](docs/frontend.md), searchable help, historical reference, theme and navigation checks and a [design review gallery](docs/preview/README.md).
 - [x] M6A photo-first refinement — local photo validation and preview, manual category, description and location, with no network submission.
-- [ ] Obtain explicit design approval before M6B. Keep private review independent.
-- [ ] M6B — Registration, sessions, role restrictions, persistent development PostgreSQL and restart checks.
+- [x] M6B authorized after product review. Keep private review independent.
+- [x] M6B — [Local registration, verification, recovery, sessions and role views](docs/authentication.md). Dedicated PostgreSQL volume verified after restart.
+- [ ] Obtain explicit approval before M6C. Keep public registration blocked.
 - [ ] M6C — Citizen dashboard, guided submission, safe upload retry, historical maps and complaint tracking.
 - [ ] M6D — Administrator queue, full-dataset aggregates, status changes and audit history.
 - [ ] M6E — English, Hindi and Bengali UI, installable public shell, privacy and full-stack device QA.

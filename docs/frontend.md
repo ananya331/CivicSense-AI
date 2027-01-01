@@ -1,5 +1,7 @@
 # Citizen web app · Milestone 6A
 
+**Stage 6B update.** See the [account walkthrough, verification and captures](authentication.md). The public website notes below describe the earlier M6A baseline.
+
 **[Design review gallery](preview/README.md)** · Every public page in both themes at desktop and mobile widths.
 
 The screens show the real production build in Chrome at simulated viewport sizes. The illustrated street is original artwork. Explore shows historical geographical measurements only. The independent guide has no citizen accounts, submissions or predictions. Photo previews in the gallery use the labelled public illustration fixture.
