@@ -1,5 +1,7 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+Before any supervised experiment, run `python -m ml.preflight` from the project environment. It checks development files and package pins without training. See the [experiment protocol](docs/vision/experiment.md) and [scheduled maintenance instructions](docs/BACKUP_AND_RECOVERY.md).
+
 [Paired image review](docs/vision/mobile.md) · [Backup and recovery](docs/BACKUP_AND_RECOVERY.md) · [Security and performance evidence](docs/security/review-checkpoint.md)
 
 [Independent setup and recovery](docs/HANDOFF.md) · [Study guide source](docs/study/README.md) · [PR audit notes](docs/pr-audit.md)

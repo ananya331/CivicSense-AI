@@ -1,8 +1,10 @@
 # CivicSense AI | Independent operation
 
+Latest update. Local and remote main include #4 and #2 at 59bb807. Continue on feature/ml-readiness for #3. Daily backup and security jobs have run successfully under the owner account. See BACKUP_AND_RECOVERY.md for verification and reinstall instructions. Use python -m ml.preflight in the project environment to check data and training dependencies without fitting. Historical counts below describe earlier snapshots.
+
 Current instructions supersede older checkpoints below. Read [paired review](vision/mobile.md), [private backups](BACKUP_AND_RECOVERY.md), [security verification](security/review-checkpoint.md) and [continuation prompt](NEXT_SESSION_PROMPT.md). A protected local rehearsal verified all 35 existing events for 33 distinct images, 10 PostgreSQL tables at revision 0004, source restoration and both guides. Independent encrypted storage and physical phone tests remain outstanding.
 ## 2 January 2027 • development snapshot
-Use feature/ml-readiness for the complete prototype. origin/main has #1 only. Local main may lag. Preserve work with git status -sb and git branch -avv before switching. No paid assistant is required. The owner decides merges and deployments separately.
+Use feature/ml-readiness for the complete prototype. Preserve work with git status -sb and git branch -avv before switching. No paid assistant is required. The owner decides merges and deployments separately.
 
 ## Clean Windows setup
 Install Git, Python 3.12, Node with npm, Chrome and Docker Desktop with Linux containers. Run PowerShell in a new local folder outside cloud synchronization. Use a separate folder for the restore drill.

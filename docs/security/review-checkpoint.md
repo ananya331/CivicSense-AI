@@ -1,4 +1,6 @@
 # Security verification | 2 January 2027
+
+Latest maintenance run supersedes earlier counts below. Windows and PostgreSQL each passed 130 tests. Chrome simulations covered eight viewports, public and authenticated workflows, three languages, two themes, offline cache controls and both roles. Readiness passed 60/60 at 57.8 ms p95. The four-client mixed fixture passed 36/36 at 53.2 ms p95. Two scheduled tasks ran successfully on demand. A future scheduled trigger still depends on user login and available resources. A deployment decision requires independent testing beyond these checks.
 Release decision **NO-GO**. Assessments use [OWASP ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) as a review reference. A pass below applies only to the named check. No Level 2 certification or full control mapping.
 
 | Area | Result | Evidence and next test |

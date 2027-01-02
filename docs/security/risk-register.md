@@ -1,5 +1,7 @@
 # Security risk register
 
+2 January maintenance evidence. Both Windows jobs returned exit code zero on demand. Daily execution and failure notifications still need observation over time. SQLite tracker snapshots include committed WAL pages. Each database suite passed 130 tests. Bounded windows, early denial headers, concurrent updates, missing training pins and pre-approval export denial have synthetic coverage. Training-only Torch 2.9.1 returned five advisory matches and was replaced in the proposal with 2.13.0 plus torchvision 0.28.0. Direct audit passed, runtime untested. Automated container checks must fail on high or critical matches. Retain release hold.
+
 Latest storage evidence supersedes the earlier hold on copying. Owner confirmed BitLocker protection on C:. The restricted destination is outside the detected OneDrive root. Local restore verified the source, both guides, all journal events and PostgreSQL revision and table counts. Same-device failure remains possible. Shared-source phone sessions lose per-device network distinction. Require separate codes and browsers. A root certificate adds temporary device trust and must be removed after review.
 
 Paired reviewer checkpoint. 124 tests per database passed. Synthetic paired sessions isolated views, rejected unauthorized addresses and saved to a reopened SQLite journal. Concurrent separate writers committed successfully. A real phone TLS and firewall rehearsal is still required. No live write test without genuine reviewer action. See [current assessment](review-checkpoint.md).

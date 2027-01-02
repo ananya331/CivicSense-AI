@@ -29,6 +29,8 @@ def evaluate(truth, probabilities, threshold=0.5):
         ap += pos * positives / total
     return dict(
         confusion=matrix,
+        accuracy=(tp + tn) / len(pairs),
+        specificity=tn / (tn + fp),
         precision=tp / (tp + fp) if tp + fp else None,
         recall=tp / (tp + fn),
         f1=2 * tp / (2 * tp + fp + fn),

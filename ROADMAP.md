@@ -1,5 +1,9 @@
 # CivicSense AI roadmap
 
+- [x] Merge reviewed Pillow correction and citizen platform, then synchronize the ML branch.
+- [x] Register and exercise the private Windows backup and security jobs. Add development-only image preflight and gated local candidate export.
+- [ ] Confirm cross-device review, independent encrypted recovery, approved training environment and release gates.
+
 - [x] Separate paired review queues and test concurrent journal commits with synthetic inputs.
 - [ ] Verify both real phones over trusted TLS and recheck aggregate counts after two genuine saves.
 

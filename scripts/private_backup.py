@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -41,6 +42,28 @@ def put(src, dst):
     shutil.copy2(src, dst)
     if sha(src) != sha(dst):
         raise ValueError("Copy mismatch")
+
+
+def copy_store(source, dest):
+    """Capture committed pages, including a live MLflow WAL, without copying sidecars."""
+    if source.resolve() != source or not source.is_file():
+        raise ValueError("Unexpected storage path")
+    if source.name.endswith(("-wal", "-shm", "-journal")) and source.with_name(
+        source.name.rsplit("-", 1)[0]
+    ).suffix in {".db", ".sqlite", ".sqlite3"}:
+        return
+    if source.suffix not in {".db", ".sqlite", ".sqlite3"}:
+        put(source, dest)
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.touch(exist_ok=False)
+    with (
+        closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src,
+        closing(sqlite3.connect(dest)) as dst,
+    ):
+        src.backup(dst)
+        if dst.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise ValueError("Database copy failed")
 
 
 def pg(path):
@@ -166,7 +189,7 @@ def pg(path):
         run("docker", "stop", cid)
 
 
-def backup():
+def backup(*, rebuild=True):
     if (
         TARGET.resolve() != TARGET
         or TARGET.drive.upper() != "C:"
@@ -202,8 +225,8 @@ def backup():
         if file.is_file():
             put(file, out / "workspace" / file.relative_to(ROOT))
     for file in (BASE / "data").rglob("*"):
-        if file.is_file() and not file.name.startswith("reviews.sqlite3"):
-            put(file, out / "local" / file.relative_to(BASE))
+        if file.is_file() and file != BASE / "data" / JOURNAL:
+            copy_store(file, out / "local" / file.relative_to(BASE))
     for name in ("database-6b.json", "blocked.sha256"):
         if (BASE / name).is_file():
             put(BASE / name, out / "local" / name)
@@ -234,9 +257,11 @@ def backup():
             restored.execute("select count(distinct image) from events").fetchone()[0],
         )
     py = BASE / "guide-tools/Scripts/python.exe"
-    run(py, restore / "workspace/docs/study/build.py")
+    if rebuild:
+        run(py, restore / "workspace/docs/study/build.py")
     run(
         py,
+        "-I",
         "-c",
         "import pymupdf,sys; docs=[pymupdf.open(x) for x in sys.argv[1:]]; sys.exit(0 if len(docs)==2 and all(len(d)>0 for d in docs) else 1)",
         *out.glob("workspace/CivicSense_AI_*.pdf"),
@@ -245,6 +270,7 @@ def backup():
         f"{len(hashes)} verified files. HEAD " + run("git", "rev-parse", "HEAD")
     )
     print("Verified", len(hashes), "files")
+    return root
 
 
 if __name__ == "__main__":

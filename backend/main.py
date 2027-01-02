@@ -1,8 +1,6 @@
 """Local FastAPI application factory. Importing this module opens no database."""
 
-from collections import deque
 from contextlib import asynccontextmanager
-from time import monotonic
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -14,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import accounts, advice, browser, complaints, evidence, review
 from backend.database import configured_engine
+from backend.limits import Windows
 from backend.models import Base
 from backend.photos import MAX_UPLOAD
 
@@ -56,7 +55,7 @@ def create_app(
         allowed_hosts=["localhost", "127.0.0.1"]
         + (["testserver"] if engine is not None else []),
     )
-    attempts = {}
+    attempts = Windows()
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -81,21 +80,14 @@ def create_app(
             if (path.startswith("/auth/") and path != "/auth/logout") or (
                 not legacy and (photo or evidence_write)
             ):
-                hits = attempts.setdefault(
-                    (
-                        path.startswith("/auth/"),
-                        request.client.host if request.client else "local",
-                    ),
-                    deque(),
+                key = (
+                    path.startswith("/auth/"),
+                    request.client.host if request.client else "local",
                 )
-                now = monotonic()
-                while hits and hits[0] < now - 60:
-                    hits.popleft()
-                if len(hits) >= 12:
+                if not attempts.allow(key, 12):
                     return problem(
                         429, "Try again in one minute", {"Retry-After": "60"}
                     )
-                hits.append(now)
             # Count actual chunks, including requests without Content-Length.
             data = bytearray()
             async for chunk in request.stream():
@@ -103,7 +95,19 @@ def create_app(
                     return problem(413, "Request too large")
                 data.extend(chunk)
             request._body = bytes(data)
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def secure_response(request: Request, call_next):
+        # Wrap early denials, including bad origin and oversize requests.
         response = await call_next(request)
+        if request.url.path not in {"/docs", "/redoc", "/docs/oauth2-redirect"}:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+            )
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Cache-Control"] = "no-store"

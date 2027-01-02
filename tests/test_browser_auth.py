@@ -68,6 +68,17 @@ def signup(browser):
         ).startswith("$argon2id$")
 
 
+def test_guard_headers_on_early_rejection(browser):
+    api, _, _, _ = browser
+    response = api.post(
+        "/auth/login", headers={"Origin": "https://invalid.example"}, json={}
+    )
+    assert response.status_code == 403
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
+
+
 def test_login_and_isolation(browser):
     api, owner, inbox, data = browser
     assert api.get("/auth/citizen").status_code == 401

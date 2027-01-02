@@ -2,11 +2,16 @@
 
 import argparse
 import json
+from hashlib import sha256
 from pathlib import Path
+from uuid import uuid4
 
+from ml.acquire import storage
 from ml.artifact import verified_bytes
 from ml.evaluation import evaluate
+from ml.preflight import check_inputs, missing_packages
 from ml.readiness import inspect_reviews
+from ml.road_source import folder
 
 MODELS = ("majority", "cnn", "mobilenet")
 
@@ -45,20 +50,53 @@ def build(kind, torch):
     return model, load
 
 
-def run(kind, approved_digest, weights=None, weights_sha=None):
+def save_candidate(report, artifact=None):
+    """Private validation-only bundle. A directory is incomplete without its report."""
+    parent = storage() / "experiments" / "candidates"
+    if parent.resolve() != parent:
+        raise ValueError("Redirected experiment folder")
+    target = parent / uuid4().hex
+    target.mkdir(parents=True, exist_ok=False)
+    metadata = dict(report, stage="validation-only", deployment_approved=False)
+    if artifact is not None:
+        file = target / "model.safetensors"
+        file.write_bytes(artifact)
+        metadata["artifact_sha256"] = sha256(artifact).hexdigest()
+        verified_bytes(file, metadata["artifact_sha256"])
+    temp = target / "report.tmp"
+    temp.write_text(json.dumps(metadata, allow_nan=False, indent=2), encoding="utf8")
+    temp.replace(target / "report.json")
+    return target.name
+
+
+def run(kind, approved_digest, weights=None, weights_sha=None, *, export=False):
+    if kind not in MODELS:
+        raise ValueError("Unknown model")
     rows, labels, report = inspect_reviews()
     authorize(report, approved_digest)
+    if missing_packages(kind):
+        raise ValueError("Check training pins with python -m ml.preflight")
+    check_inputs(rows, folder())
     keys = {
         split: sorted(k for k in labels if rows[k][0] == split)
         for split in ("train", "validation")
     }
     truth = [labels[k] for k in keys["validation"]]
     result = dict(
-        snapshot=report["version"], labels_sha256=approved_digest, model=kind, seed=42
+        snapshot=report["version"],
+        labels_sha256=approved_digest,
+        model=kind,
+        seed=42,
+        support=report["support"],
     )
     if kind == "majority":
         prediction = int(2 * sum(labels[k] for k in keys["train"]) > len(keys["train"]))
-        return dict(result, validation=evaluate(truth, [prediction] * len(truth)))
+        result.update(
+            validation=evaluate(truth, [prediction] * len(truth)), constant=prediction
+        )
+        if export:
+            result["candidate_id"] = save_candidate(result)
+        return result
 
     import torch
     from torchvision import transforms as T
@@ -119,13 +157,22 @@ def run(kind, approved_digest, weights=None, weights_sha=None):
     with torch.inference_mode():
         for x, _ in batches("validation"):
             scores.extend(model(x).flatten().sigmoid().tolist())
-    return dict(
-        result,
+    result.update(
         epochs=3,
         batch_size=8,
         torch=str(torch.__version__),
         validation=evaluate(truth, scores),
+        preprocessing=dict(
+            size=[224, 224], mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+        ),
+        optimizer="Adam",
+        learning_rate=0.001,
     )
+    if export:
+        from safetensors.torch import save
+
+        result["candidate_id"] = save_candidate(result, save(model.state_dict()))
+    return result
 
 
 if __name__ == "__main__":
@@ -134,6 +181,9 @@ if __name__ == "__main__":
     cli.add_argument("--approved-digest", required=True)
     cli.add_argument("--weights")
     cli.add_argument("--weights-sha")
+    cli.add_argument(
+        "--export", action="store_true", help="Write a local validation candidate only"
+    )
     cli.add_argument(
         "--track", action="store_true", help="Use a private local MLflow database"
     )

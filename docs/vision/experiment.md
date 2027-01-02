@@ -1,6 +1,8 @@
 # India road experiment card · blocked before fitting
 
-Paired review checkpoint. 33 of 489 development images reviewed. Prior revisions are preserved. Recompute readiness after real saves. The current 24 usable training labels and zero validation labels do not support fitting or reporting evaluation results.
+Paired review checkpoint, 2 January. At 86 reviewed development images, 59 were usable training labels including 12 positives. Validation had no labels. Counts are changing. Recompute readiness after saves. No accuracy or fit is claimed.
+
+Run python -m ml.preflight before approving an environment. It checks local pins, source hashes and all 489 development images without fitting. Torch 2.13.0 and torchvision 0.28.0 have matching CPython 3.12 Windows wheels. A direct package audit passed. Their runtime and full dependency graph still require an approved isolated installation. Never fit on unreviewed data. Optional --export persists a UUID candidate directory under local data/experiments/candidates. report.json is the completion marker and records support and validation metrics. Neural candidates additionally include local safetensors and a digest. Ignore incomplete directories. Keep them private. A digest cannot establish approval or release suitability.
 
 ## Offline verification before approval
 

@@ -222,11 +222,12 @@ GROUP BY c.id;""")
         space(184)
         para("9.3    Training review queue / 2 January snapshot", 11, bold, teal)
         for name, count in [
-            ("Pending", 357),
-            ("No visible pothole", 20),
-            ("Uncertain", 5),
-            ("Poor quality", 4),
-            ("Pothole present", 4),
+            ("Pending", 304),
+            ("No visible pothole", 47),
+            ("Uncertain", 12),
+            ("Poor quality", 8),
+            ("Needs correction", 7),
+            ("Pothole present", 12),
         ]:
             label(38, y, name, 10)
             c.setFillColor(teal)
@@ -234,7 +235,7 @@ GROUP BY c.id;""")
             label(435, y, str(count), 10, bold)
             y -= 19
         para(
-            "33 reviewed of 489 development images. 24 usable, including 4 positives (16.7%). All 99 validation items remain pending. Source: ml.readiness and docs/vision/summary.json.",
+            "At the 86-image checkpoint of 489 development images, 59 were usable including 12 positives (20.3%). All 99 validation items were pending. Source: ml.readiness and docs/vision/summary.json.",
             10,
         )
         para("Paired mode binds one session to one reviewer queue. Use the two assigned phone addresses and a trusted HTTPS certificate. In ml/review.py, BEGIN IMMEDIATE serializes competing writes before the ownership and revision checks. Confirm Save and continue. Pending work is balanced again on restart. Never treat an unfinished choice as a label.",10)
@@ -267,19 +268,22 @@ GROUP BY c.id;""")
         para(
             "Use the tracking environment for the first command and project environment for the second. Readiness is an eligibility report. A hash alone cannot authorize a fit."
         )
+        para("Run python -m ml.preflight before fitting. The script verifies development hashes and reports missing pins. A changed approval digest stops the experiment. After approval, --export writes a private candidate and a report last, so an interrupted directory without a report is never treated as complete. A candidate is ineligible for deployment until independently reviewed.",10)
     if k == 14:
         para(
             "Review case. The compatibility route had inconsistent controls. The corrected browser pathway restricts writes and compares evidence before accepting retries. A different image must conflict. Do not publish request payloads from security investigations."
         )
+        para("The sliding window in backend/limits.py measures the last 60 seconds. A lock protects simultaneous updates. Expired keys leave in order of last accepted use. When full, it rejects new keys without evicting a live budget. Production replicas still require shared enforcement.",10)
     if k == 15:
         code(
             "tests/test_browser_auth.py     role and submission cases\ntests/test_calibration.py      synthetic calibration and artifacts\ntests/test_backup_reviews.py   isolated journal restore\nscripts/test_postgres.py       disposable integration checks"
         )
-        para("Update: 124 tests per database including paired review. Scripts/test_postgres.py with CIVIC_SCALE=1 synchronizes clients with a barrier. Local readiness p95 rose from 94.6 ms at 10 to 930 ms at 100. Combined client/server memory reached 104.7 MiB at the last sample. This does not measure sustained user capacity. Scheduled CI requires the workflow on the default branch.",10)
+        para("Update: 130 tests per database including paired review. Scripts/test_postgres.py with CIVIC_SCALE=1 synchronizes clients with a barrier. Local readiness p95 rose from 94.6 ms at 10 to 930 ms at 100. Combined client/server memory reached 104.7 MiB at the last sample. This does not measure sustained user capacity. Scheduled CI requires the workflow on the default branch.",10)
     if k == 16:
         code(
             "git status -sb\ngit config --local user.email\ngh api user --jq .login\ngh pr view 3 --json headRefOid,reviewDecision,mergeable"
         )
+        para("Ajay approved the Pillow correction and the synchronized citizen branch after independent review. Ananya merged #4 at f90535e and #2 at 59bb807. The remaining ML branch needs review on its current commit. On Windows, scripts/daily.py records local job results. Check both the timestamp and state to distinguish stale success from a fresh run.",10)
     if k == 17:
         for path, term, explanation in [
             (
@@ -390,9 +394,9 @@ for short in (False, True):
                     para(s)
             page("02   Evidence and commands")
             para(chapters[14][2])
-            para("Latest: 124 tests per database. Paired review isolates queues and uses transaction locks. Private Wi-Fi requires trusted HTTPS and both phone addresses. A burst of 100 readiness calls passed at p95 930 ms. It does not measure uploads.",10)
+            para("Latest: 130 tests per database. Paired review isolates queues and uses transaction locks. Private Wi-Fi requires trusted HTTPS and both phone addresses. A burst of 100 readiness calls passed at p95 930 ms. It does not measure uploads.",10)
             para(
-                "33 of 489 development reviews. 24 usable training labels and no usable validation labels. No trained model, accuracy estimate or production release."
+                "At the 86-image checkpoint, 59 usable training labels and no usable validation labels. Run python -m ml.preflight. No trained model or production release. Ajay approved #4 and #2, merged through Ananya. Daily backup and security tasks run at 06:00 and 07:00 local when prerequisites are available."
             )
             para(chapters[11][1])
             code(

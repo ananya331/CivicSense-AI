@@ -2,7 +2,19 @@
 Current target is the restricted CivicSense-AI-Backups directory under the owner's local application data on C:. Its ACL allows the owner and SYSTEM. Before each run confirm BitLocker protection is on, synchronization excludes the folder and there is no directory redirection. Never share keys. This tool assumes a trusted checkout and local Docker Desktop. Recheck destinations after moving the project. Only use the locally installed guide environment described in study/README.md.
 
 ## Daily run
-Use Windows Task Scheduler as the standard Windows owner. Create a daily task at a quiet time such as 06:00 local. Set Program to the absolute path of .venv\Scripts\python.exe and Start in to the repository root. Arguments are -m scripts.private_backup. Select run only while logged on, no elevation, start after a missed run, retry after 15 minutes, and prohibit overlapping runs. Ensure Docker Desktop is running. Keep the laptop awake and use a trusted reviewed checkout. Run once manually and verify Last Run Result 0 and VERIFIED.txt. A nonzero exit or missing marker is a failed backup. Check task history daily and rerun immediately. No tasks, external alerts or paid infrastructure are installed automatically. A missed schedule breaks the 24-hour target.
+The Windows owner has two limited interactive tasks. CivicSense-AI-backup runs at 06:00 local and CivicSense-AI-security at 07:00. Keep the account signed in, Docker Desktop running and the laptop awake. Each job catches up when available and retries failures twice at 20-minute intervals. The 24-hour target depends on those prerequisites. No remote alert service is used.
+
+The installer copies the reviewed scripts and verified Windows Gitleaks 8.30.1 executable to the protected daily folder. It verifies the scanner digest. Rerun it only after reviewing changes to the runner. Use the same repository location, Python 3.12, Git, Docker, Node and guide environment. Install pip-audit 2.10.1 and Bandit 1.9.4 in the separate local audit-venv. Check the ACL and encryption before installation. Never schedule a job from an untrusted checkout.
+
+```powershell
+$scanner = Read-Host "Path to verified gitleaks.exe"
+.\scripts\install_daily.ps1 -Scanner $scanner
+Get-ScheduledTask -TaskName 'CivicSense-AI-*' | Get-ScheduledTaskInfo
+$reports = Join-Path $env:LOCALAPPDATA 'CivicSense-AI-Backups\daily'
+Get-Content "$reports\backup.json","$reports\security.json"
+```
+
+Check each finish timestamp, state, task result 0 and VERIFIED.txt daily. Missing or stale reports require investigation even without a notification. A failed check attempts a local Windows message. Inspect Docker, disk space, scanner access and package registry connectivity before restarting the affected task with Start-ScheduledTask. The scheduled backup opens the PDFs without executing a newly restored build script. The manual drill also regenerates the guides. Tracking SQLite databases use the online backup API. A digest protects against accidental changes, not a malicious administrator.
 
 The command creates a new timestamped directory. It captures Git refs, tracked and nonignored working files, project environment files, local database settings, password filter hashes, local data, the journal through SQLite backup, a PostgreSQL custom dump and both PDFs. A stopped development container starts briefly on loopback and returns to stopped. Schedule outside development writes. Annotation writes can continue after the journal snapshot. Never copy a live SQLite file directly. Virtual environments, caches, verification mailbox, TLS keys, Git credentials and installed packages are deliberately excluded. No trained weights are currently approved. Inventory future external training and tracking stores before the final backup.
 
