@@ -181,6 +181,8 @@ def test_expirations_and_roles(browser, monkeypatch, tmp_path):
     assert api.post("/auth/login", json=credentials).status_code == 401
     assert api.get("/auth/admin").is_success
     assert api.get("/auth/citizen").status_code == 403
+    assert api.post("/reports", json=new_report()).status_code == 403
+    assert api.post("/complaints", json=new_report()["report"]).status_code == 405
 
 
 @pytest.mark.parametrize("path", ["login", "register", "forgot"])
@@ -216,19 +218,8 @@ def test_loopback_cookie(browser):
     )
 
 
-def test_citizen_evidence(browser):
-    from base64 import b64encode
-    from io import BytesIO
-
-    from PIL import Image
-
-    api, _, _, data = browser
-    signup(browser)
-    api.post("/auth/login", json=data).raise_for_status()
-    buf = BytesIO()
-    Image.new("RGB", (12, 12), "navy").save(buf, format="PNG")
-    image = "data:image/png;base64," + b64encode(buf.getvalue()).decode()
-    body = dict(
+def new_report():
+    return dict(
         id=str(uuid4()),
         report=dict(
             category="pothole",
@@ -238,6 +229,108 @@ def test_citizen_evidence(browser):
             pin="700001",
         ),
     )
+
+
+def synthetic_photo(color):
+    from base64 import b64encode
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (12, 12), color).save(buf, format="PNG")
+    return "data:image/png;base64," + b64encode(buf.getvalue()).decode()
+
+
+def test_browser_write_policy(browser):
+    from backend.models import Complaint
+
+    api, owner, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    paths = api.get("/openapi.json").json()["paths"]
+    assert "post" not in paths["/complaints"]
+    assert "post" not in paths["/complaints/{case_id}/photo"]
+    body = new_report()
+    api.post("/reports", json=body).raise_for_status()
+    path = "/complaints/" + body["id"]
+    assert (
+        api.post(
+            path + "/photo", content=b"fixture", headers={"Content-Type": "image/jpeg"}
+        ).status_code
+        == 405
+    )
+    with Session(owner) as db:
+        key = db.scalar(select(User.id).where(User.email == data["email"]))
+        db.add_all(
+            Complaint(
+                owner_id=key,
+                region="West Bengal",
+                region_type="state",
+                city="Kolkata",
+                municipality="Kolkata Municipal Corporation",
+                **body["report"],
+            )
+            for _ in range(99)
+        )
+        db.commit()
+    assert api.post("/reports", json=body).status_code == 200
+    assert api.post("/reports", json=new_report()).status_code == 409
+    assert api.post("/complaints", json=body["report"]).status_code == 405
+    assert api.get("/complaints").json()["total"] == 100
+
+
+def test_browser_report_budget(browser):
+    api, _, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    body = new_report()
+    for _ in range(12):
+        assert api.post("/reports", json=body).status_code == 200
+    assert api.post("/reports", json=new_report()).status_code == 429
+    assert api.get("/complaints").json()["total"] == 1
+
+
+@pytest.mark.parametrize("with_photo", [False, True])
+def test_evidence_retry_identity(browser, with_photo):
+    api, _, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    image = synthetic_photo("navy") if with_photo else None
+    body = dict(new_report(), image=image)
+    case = "/complaints/" + body["id"]
+    update = dict(id=str(uuid4()), note="Synthetic", image=image)
+    for endpoint, payload, photo, success in [
+        ("/reports", body, case + "/photo", 200),
+        (
+            case + "/observations",
+            update,
+            case + "/observations/" + update["id"] + "/photo",
+            204,
+        ),
+    ]:
+        assert api.post(endpoint, json=payload).status_code == success
+        original = api.get(photo)
+        assert original.status_code == (200 if with_photo else 404)
+        assert api.post(endpoint, json=payload).status_code == success
+        for replacement in (
+            [None, synthetic_photo("red")] if with_photo else [synthetic_photo("red")]
+        ):
+            assert (
+                api.post(endpoint, json=dict(payload, image=replacement)).status_code
+                == 409
+            )
+        assert api.get(photo).content == original.content
+    assert len(api.get(case + "/history").json()) == 1
+    assert len(api.get(case + "/observations").json()["observations"]) == 1
+
+
+def test_citizen_evidence(browser):
+    api, _, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    image = synthetic_photo("navy")
+    body = new_report()
     path = "/complaints/" + body["id"]
     assert (
         api.post(

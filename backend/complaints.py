@@ -19,6 +19,7 @@ from backend.models import Audit, Change, Complaint, Photo, User
 from backend.photos import clean_photo
 
 router = APIRouter(tags=["Independent civic reporting"])
+legacy = APIRouter(tags=["M5 fixture writes"])
 Limit = Annotated[int, Query(ge=1, le=50)]
 Offset = Annotated[int, Query(ge=0, le=100000)]
 NEXT = {
@@ -57,7 +58,7 @@ def categories() -> list[Category]:
     return list(Category)
 
 
-@router.post("/complaints", response_model=Case, status_code=201)
+@legacy.post("/complaints", response_model=Case, status_code=201)
 def submit(body: Report, actor: Actor, db: DB):
     item = Complaint(owner_id=actor.id, **body.model_dump())
     db.add(item)
@@ -133,7 +134,7 @@ def update(case_id: UUID, body: Stage, actor: Admin, db: DB):
     return item
 
 
-@router.post(
+@legacy.post(
     "/complaints/{case_id}/photo",
     status_code=204,
     openapi_extra={

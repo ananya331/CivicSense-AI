@@ -47,3 +47,9 @@ Working tree after 6B. Local tests passed. Public launch remains blocked. Assign
 | R11 moderate · dependencies | Pillow 13.0.0 still reports [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The JPEG/PNG pipeline does not call ImageMath. | Track the upstream fix and repeat image checks. No closure claimed. |
 
 Evidence from scripts/test_windows.py and scripts/test_postgres.py with CIVIC_BROWSER enabled — 88 passes each, PostgreSQL 17.12, rollback/reapply and least-privilege checks passed. Frontend unit tests 5 passed. Chrome 159 public suite passed 8 sizes. PWA report checks passed at 8 widths, 3 languages, 2 appearances. Offline cache contained only offline.html. Dashboard overflow checks passed at 7 widths. No physical device, Safari, screen-reader, real camera, real GPS, municipal delivery or live deployment verification.
+
+## PR 2 re-review evidence
+
+Browser writes use the citizen submission route. The separate M5 fixture keeps its compatibility writes. Synthetic tests cover citizen and admin restrictions, quota boundaries, rate limits, unchanged retries and added, removed or replaced evidence on submissions and follow-ups. Windows SQLite and disposable PostgreSQL 17.12 each passed 92 tests. Restricted grants, migration reversal and reapplication, and authenticated Chrome flows passed. No schema change was needed. Browser preview capture requires CIVIC_PREVIEWS to be explicitly enabled.
+
+Keep the release hold. The direct backend audit still flags Pillow 13.0.0 (CVE-2026-137940). Rate budgets are per process. Re-encoding changes can cause a conservative retry conflict. A fresh human decision is required on the updated revision.

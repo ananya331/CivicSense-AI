@@ -203,7 +203,7 @@ try {
       await page.setViewportSize({width,height:844})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'citizen '+width)
     }
-    await page.screenshot({
+    if (process.env.CIVIC_PREVIEWS) await page.screenshot({
       path: '../docs/preview/citizen-fixture-390.png',
       fullPage: true,
     })
@@ -242,7 +242,7 @@ try {
     await page.waitForURL(root + '/admin')
     await page.getByText('2 reports', { exact: true }).waitFor()
     await page.getByText('Analytics & area map').click()
-    await page.screenshot({ path: '../docs/preview/admin-fixture-1440.png' })
+    if (process.env.CIVIC_PREVIEWS) await page.screenshot({ path: '../docs/preview/admin-fixture-1440.png' })
     for(const width of [320,375,390,430,768,1024,1440]){
       await page.setViewportSize({width,height:900})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'administrator '+width)

@@ -152,6 +152,6 @@ def create_app(
     app.include_router(accounts.legacy if legacy else browser.router)
     app.include_router(accounts.router)
     app.include_router(complaints.router)
-    app.include_router(evidence.router)
+    app.include_router(complaints.legacy if legacy else evidence.router)
     app.include_router(review.router)
     return app
