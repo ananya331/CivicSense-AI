@@ -1,8 +1,6 @@
 """Local FastAPI application factory. Importing this module opens no database."""
 
-from collections import deque
 from contextlib import asynccontextmanager
-from time import monotonic
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,8 +10,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import accounts, browser, complaints, evidence, review
+from backend import accounts, advice, browser, complaints, evidence, review
 from backend.database import configured_engine
+from backend.limits import Windows
 from backend.models import Base
 from backend.photos import MAX_UPLOAD
 
@@ -47,6 +46,7 @@ def create_app(
     if legacy and engine is None:
         raise ValueError("Legacy lab requires injected fixture engine")
     app.state.limits = browser.AccountLimits()
+    app.state.adviser = None
     app.state.legacy = legacy
     app.state.deliver = deliver or browser.local_delivery
     app.state.engine = database
@@ -55,7 +55,7 @@ def create_app(
         allowed_hosts=["localhost", "127.0.0.1"]
         + (["testserver"] if engine is not None else []),
     )
-    attempts = {}
+    attempts = Windows()
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -65,13 +65,10 @@ def create_app(
         if request.method in {"POST", "PATCH", "PUT"}:
             path = request.url.path.rstrip("/")
             photo = path.endswith("/photo")
-            limit = (
-                MAX_UPLOAD
-                if photo
-                else (
-                    5700000 if path.endswith(("/reports", "/observations")) else 32768
-                )
+            evidence_write = path.endswith(
+                ("/reports", "/observations", "/reports/suggestion")
             )
+            limit = MAX_UPLOAD if photo else (5700000 if evidence_write else 32768)
             mime = request.headers.get("content-type", "").split(";")[0]
             if path != "/auth/logout" and mime not in (
                 {"image/jpeg", "image/png"} if photo else {"application/json"}
@@ -81,23 +78,16 @@ def create_app(
             if not length.isdecimal() or len(length) > 10 or int(length) > limit:
                 return problem(413, "Request too large")
             if (path.startswith("/auth/") and path != "/auth/logout") or (
-                not legacy and (photo or path.endswith(("/reports", "/observations")))
+                not legacy and (photo or evidence_write)
             ):
-                hits = attempts.setdefault(
-                    (
-                        path.startswith("/auth/"),
-                        request.client.host if request.client else "local",
-                    ),
-                    deque(),
+                key = (
+                    path.startswith("/auth/"),
+                    request.client.host if request.client else "local",
                 )
-                now = monotonic()
-                while hits and hits[0] < now - 60:
-                    hits.popleft()
-                if len(hits) >= 12:
+                if not attempts.allow(key, 12):
                     return problem(
                         429, "Try again in one minute", {"Retry-After": "60"}
                     )
-                hits.append(now)
             # Count actual chunks, including requests without Content-Length.
             data = bytearray()
             async for chunk in request.stream():
@@ -105,7 +95,19 @@ def create_app(
                     return problem(413, "Request too large")
                 data.extend(chunk)
             request._body = bytes(data)
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def secure_response(request: Request, call_next):
+        # Wrap early denials, including bad origin and oversize requests.
         response = await call_next(request)
+        if request.url.path not in {"/docs", "/redoc", "/docs/oauth2-redirect"}:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+            )
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Cache-Control"] = "no-store"
@@ -153,5 +155,7 @@ def create_app(
     app.include_router(accounts.router)
     app.include_router(complaints.router)
     app.include_router(complaints.legacy if legacy else evidence.router)
+    if not legacy:
+        app.include_router(advice.router)
     app.include_router(review.router)
     return app

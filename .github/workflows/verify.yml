@@ -1,0 +1,80 @@
+name: Verify
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * *'
+permissions:
+  contents: read
+jobs:
+  packaging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: CIVIC_SANDBOX_PASSWORD="$(openssl rand -hex 32)" docker compose config --quiet
+      - run: docker build -f deploy/api.Dockerfile -t civic-api:check .
+      - run: docker run --rm --network none --read-only civic-api:check python -c "import backend.main, psycopg, os; assert os.getuid() != 0"
+      - run: docker build -f deploy/web.Dockerfile -t civic-web:check .
+      - name: Scan both runtime images for high and critical vulnerabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum --check
+          tar -xzf trivy.tgz trivy
+          result=0
+          for image in civic-api:check civic-web:check; do
+            ./trivy image --disable-telemetry --scanners vuln --image-src docker --severity HIGH,CRITICAL --exit-code 1 "$image" || result=1
+          done
+          exit "$result"
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check history with verified Gitleaks 8.30.1
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP scan.zip
+          Invoke-WebRequest https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne 'D29144DEFF3A68AA93CED33DDDF84B7FDC26070ADD4AA0F4513094C8332AFC4E') {throw 'Scanner checksum mismatch'}
+          Expand-Archive $zip "$env:RUNNER_TEMP/scanner"
+          & "$env:RUNNER_TEMP/scanner/gitleaks.exe" git . --redact --log-opts="--all"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: python -m pip install -r requirements-analysis.txt -r requirements-backend.txt -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python scripts/test_windows.py
+      - name: Check local-only tracking on synthetic fixtures
+        shell: pwsh
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'tracking'
+          python -m venv $tools
+          if ($LASTEXITCODE) { throw 'Environment creation failed' }
+          & "$tools/Scripts/python.exe" -m pip install -r requirements-tracking.txt
+          if ($LASTEXITCODE) { throw 'Tracking dependencies failed' }
+          & "$tools/Scripts/python.exe" -m scripts.check_tracking
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npm run lint && npm test && npm run build && npm audit
+        working-directory: frontend
+      - run: python -m pip install ruff==0.17.8 bandit==1.9.4 pip-audit==2.10.1
+      - run: ruff check backend ml scripts tests
+      - run: bandit -r backend ml scripts -lll
+      - name: Dependency release gate
+        run: pip-audit --disable-pip --no-deps -r requirements-backend.txt -r requirements-tracking.txt -r requirements-training.txt

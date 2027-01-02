@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal, Protocol, Sequence
 from uuid import UUID
 
-from backend.contracts import Category, Report
+from backend.contracts import Category
 
 
 @dataclass(frozen=True)
@@ -26,7 +26,7 @@ class Suggestion:
 
 class Adviser(Protocol):
     def suggest(
-        self, report: Report, language: str | None, jpeg: bytes | None
+        self, description: str, language: str, jpeg: bytes | None
     ) -> Suggestion | None:
         """Optional multilingual text, image or duration inference on intake data."""
         ...

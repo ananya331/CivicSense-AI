@@ -40,7 +40,7 @@ try {
           ),
           lang + ' ' + width,
         )
-        if (width === 390 && lang === 'bn' && i === 1)
+        if (process.env.CIVIC_PREVIEWS && width === 390 && lang === 'bn' && i === 1)
           await page.screenshot({
             path: '../docs/preview/report-bn-390.png',
             fullPage: true,

@@ -1,6 +1,23 @@
 import { useSyncExternalStore } from 'react'
 
 const messages: Record<string, [string, string]> = {
+  'Try again': ['फिर कोशिश करें', 'আবার চেষ্টা করুন'],
+  'Removing test records': ['परीक्षण रिकॉर्ड हटाना', 'পরীক্ষার রেকর্ড মুছুন'],
+  'Contact the local operator in person to remove your test account, reports and evidence. Enter your password yourself. Never send passwords or codes. Downloads and backups require separate cleanup.': [
+    'परीक्षण खाता, रिपोर्ट और साक्ष्य हटाने के लिए स्थानीय संचालक से मिलें। पासवर्ड खुद भरें। पासवर्ड या कोड न भेजें। डाउनलोड और बैकअप अलग से हटाने होंगे।',
+    'পরীক্ষার অ্যাকাউন্ট, রিপোর্ট ও প্রমাণ মুছতে স্থানীয় পরিচালকের সঙ্গে দেখা করুন। নিজে পাসওয়ার্ড দিন। পাসওয়ার্ড বা কোড পাঠাবেন না। ডাউনলোড ও ব্যাকআপ আলাদা করে মুছতে হবে।',
+  ],
+  'Repeated reporting areas': ['बार-बार रिपोर्ट वाले क्षेत्र', 'বারবার রিপোর্ট হওয়া এলাকা'],
+  'months': ['महीने', 'মাস'],
+  'Review areas with more qualifying months first. Each month needs five reporters for the same category. Linked duplicates are excluded. This does not establish severity.': [
+    'अधिक महीनों वाले क्षेत्र पहले जाँचें। हर महीने एक श्रेणी में पाँच अलग रिपोर्टकर्ता चाहिए। जुड़ी डुप्लिकेट रिपोर्ट शामिल नहीं हैं। इससे गंभीरता तय नहीं होती।',
+    'বেশি মাস ধরে রিপোর্ট হওয়া এলাকা আগে দেখুন। প্রতি মাসে একই বিভাগে পাঁচজন আলাদা রিপোর্টকারী দরকার। যুক্ত সদৃশ রিপোর্ট বাদ দেওয়া হয়েছে। এটি তীব্রতার প্রমাণ নয়।',
+  ],
+  'Use the description and photo for a suggestion without saving this draft.': ['मसौदा सहेजे बिना विवरण और तस्वीर से सुझाव लें।','খসড়া না রেখে বিবরণ ও ছবি থেকে পরামর্শ নিন।'],
+  'Suggest a category': ['श्रेणी सुझाएँ','বিভাগের পরামর্শ নিন'],
+  'No suggestion. Choose a category manually.': ['सुझाव नहीं मिला। श्रेणी स्वयं चुनें।','পরামর্শ পাওয়া যায়নি। নিজে বিভাগ বাছুন।'],
+  'Suggestion only': ['केवल सुझाव','শুধু পরামর্শ'],
+  'Use this category': ['यह श्रेणी चुनें','এই বিভাগ নিন'],
   Home: ['होम', 'হোম'],
   About: ['परिचय', 'পরিচয়'],
   'Explore City': ['शहर देखें', 'শহর দেখুন'],
@@ -69,7 +86,7 @@ const messages: Record<string, [string, string]> = {
     'भेजने के लिए नागरिक खाते से लॉग इन करें।',
     'জমা দিতে নাগরিক অ্যাকাউন্ট দিয়ে লগ ইন করুন।',
   ],
-  'Only Submit report sends this to CivicSense AI. No municipal submission.': [
+  'Submitting saves your report here. Nothing is sent to the municipality.': [
     'भेजने पर सिर्फ़ CivicSense AI को मिलेगा, नगर निगम को नहीं।',
     'শুধু CivicSense AI-এ জমা হবে, পুরসভায় নয়।',
   ],
@@ -221,6 +238,7 @@ const messages: Record<string, [string, string]> = {
   'Email subject': ['ईमेल विषय', 'ইমেলের বিষয়'],
   'Editable draft': ['मसौदा बदलें', 'খসড়া সম্পাদনা'],
   'Copy draft': ['मसौदा कॉपी करें', 'খসড়া কপি করুন'],
+  'Print or save text PDF': ['प्रिंट करें या टेक्स्ट PDF सहेजें', 'প্রিন্ট করুন বা টেক্সট PDF রাখুন'],
   'Download PDF': ['PDF डाउनलोड करें', 'PDF ডাউনলোড করুন'],
   'KMC complaint procedure ↗': [
     'KMC शिकायत प्रक्रिया ↗',
@@ -299,10 +317,21 @@ const messages: Record<string, [string, string]> = {
     'स्थान नहीं मिला। पता लिखें।',
     'অবস্থান পাওয়া যায়নি। ঠিকানা লিখুন।',
   ],
-  'Monthly submissions in IST, including linked reports. Counts below five are hidden.':
+  'Cover faces and plates': ['चेहरे और नंबर प्लेट ढकें', 'মুখ ও নম্বর প্লেট ঢাকুন'],
+  'Apply cover': ['ढकें', 'ঢেকে দিন'],
+  'Square': ['खाना', 'ঘর'],
+  'Selected photo': ['चुनी गई फोटो', 'নির্বাচিত ছবি'],
+  'Select squares to cover. Check the result before sharing.': ['ढकने के लिए खाने चुनें। भेजने से पहले जाँचें।', 'ঢাকতে ঘর বাছুন। পাঠানোর আগে দেখে নিন।'],
+  'Could not cover photo. Remove it and try again.': ['फोटो हटाकर फिर कोशिश करें।', 'ছবি সরিয়ে আবার চেষ্টা করুন।'],
+  'Group': ['समूह', 'গোষ্ঠী'],
+  'Groups join adjacent visible cells. They do not confirm a shared cause.': [
+    'समूह पास के दिखाई देने वाले खानों को जोड़ते हैं। एक ही कारण की पुष्टि नहीं होती।',
+    'পাশাপাশি দৃশ্যমান ঘর নিয়ে গোষ্ঠী। এতে একই কারণ প্রমাণিত হয় না।',
+  ],
+  'Monthly submissions in IST, including linked reports. At least five reporters required.':
     [
-      'मासिक रिपोर्ट (IST) में लिंक की गई रिपोर्ट शामिल हैं। पाँच से कम संख्या छिपी है।',
-      'মাসিক রিপোর্টে (IST) যুক্ত রিপোর্টও আছে। পাঁচের কম সংখ্যা লুকানো থাকে।',
+      'मासिक रिपोर्ट (IST) में लिंक की गई रिपोर्ट शामिल हैं। कम से कम पाँच अलग लोग ज़रूरी हैं।',
+      'মাসিক রিপোর্টে (IST) যুক্ত রিপোর্টও আছে। অন্তত পাঁচজন আলাদা রিপোর্টকারী প্রয়োজন।',
     ],
   'North ↑ · 22.40–22.75° N, 88.20–88.55° E. Only cells with at least five different reporters are shown. Blank cells include suppressed records.':
     [
@@ -313,10 +342,10 @@ const messages: Record<string, [string, string]> = {
     'नागरिक के लिए टिप्पणी (अस्वीकृति पर ज़रूरी)',
     'নাগরিকের জন্য মন্তব্য (প্রত্যাখ্যান করলে আবশ্যক)',
   ],
-  'Same category and locality or ward within 30 days. Compare the evidence before linking. Both reports remain private.':
+  'Same category and locality or ward within 30 days. Ranked by wording. Compare evidence before linking.':
     [
-      '30 दिनों में एक ही श्रेणी और इलाका या वार्ड। जोड़ने से पहले प्रमाण जाँचें। दोनों रिपोर्ट निजी रहेंगी।',
-      '৩০ দিনের মধ্যে একই বিভাগ ও এলাকা বা ওয়ার্ড। যুক্ত করার আগে প্রমাণ দেখুন। দুটো রিপোর্টই ব্যক্তিগত থাকবে।',
+      '30 दिनों में एक ही श्रेणी और इलाका या वार्ड। शब्दों की समानता के क्रम में। जोड़ने से पहले प्रमाण जाँचें।',
+      '৩০ দিনের মধ্যে একই বিভাগ ও এলাকা বা ওয়ার্ড। শব্দের মিল অনুযায়ী সাজানো। যুক্ত করার আগে প্রমাণ দেখুন।',
     ],
   'Link this report to the selected primary report?': [
     'चुनी गई मुख्य रिपोर्ट से जोड़ें?',
@@ -603,10 +632,10 @@ const messages: Record<string, [string, string]> = {
       'উপরে সূর্য বা চাঁদ বাছুন। ব্রাউজার অনুমতি দিলে পছন্দটি সংরক্ষিত হয়।',
     ],
   'What the site uses': ['साइट का उपयोग', 'সাইটের ব্যবহার'],
-  'Drafts stay in this tab until you submit. Submission stores descriptions, locations, photos and optional GPS in local PostgreSQL. Only submit test data. Owners and platform administrators can review it. Data persists until removed by the operator. Leaving the report page clears your draft. A camera app may save its own copy on your device.':
+  'Requesting a suggestion, when available, sends your description and photo for processing. Only submission saves a report with its location and optional GPS. Use test data only. You and platform administrators can review it until the operator removes it. Leaving clears your draft. Your camera may keep a copy.':
     [
-      'भेजने तक मसौदा इस टैब में है। भेजी गई जानकारी, वैकल्पिक GPS और तस्वीरें स्थानीय डेटाबेस में रहती हैं। केवल परीक्षण डेटा दें। आप और प्रशासक देख सकते हैं। संचालक के हटाने तक डेटा रहता है। पेज छोड़ने पर मसौदा मिटता है। कैमरा प्रति रख सकता है।',
-      'জমা দেওয়ার আগে খসড়া এই ট্যাবে থাকে। জমা দেওয়া তথ্য, ঐচ্ছিক GPS ও ছবি স্থানীয় ডেটাবেসে থাকে। শুধু পরীক্ষার তথ্য দিন। আপনি ও প্রশাসক দেখতে পারেন। অপারেটর না সরানো পর্যন্ত তথ্য থাকে। পাতা ছাড়লে খসড়া মুছে যায়। ক্যামেরায় কপি থাকতে পারে।',
+      'सुझाव उपलब्ध होने पर उसे माँगने से विवरण और फ़ोटो जाँच के लिए भेजे जाते हैं। जमा करने पर ही रिपोर्ट, स्थान और वैकल्पिक GPS सहेजे जाते हैं। केवल परीक्षण डेटा दें। संचालक के हटाने तक आप और प्रशासक इसे देख सकते हैं। पेज छोड़ने पर मसौदा मिटता है। कैमरा प्रति रख सकता है।',
+      'পরামর্শ পাওয়া গেলে তা চাইলে বিবরণ ও ছবি বিশ্লেষণের জন্য পাঠানো হয়। জমা দিলেই রিপোর্ট, স্থান ও ঐচ্ছিক GPS রাখা হয়। শুধু পরীক্ষার তথ্য দিন। অপারেটর না সরানো পর্যন্ত আপনি ও প্রশাসক দেখতে পারেন। পাতা ছাড়লে খসড়া মুছে যায়। ক্যামেরায় কপি থাকতে পারে।',
     ],
   'On your device': ['आपके उपकरण पर', 'আপনার ডিভাইসে'],
   'The theme switch stores appearance and language preferences in local storage. Clear this site’s browser data to reset it. Category links can appear in your browser history. Never put personal details in a URL.':

@@ -1,5 +1,28 @@
 # CivicSense AI roadmap
 
+- [x] Merge reviewed Pillow correction and citizen platform, then synchronize the ML branch.
+- [x] Register and exercise the private Windows backup and security jobs. Add development-only image preflight and gated local candidate export.
+- [ ] Confirm cross-device review, independent encrypted recovery, approved training environment and release gates.
+
+- [x] Separate paired review queues and test concurrent journal commits with synthetic inputs.
+- [ ] Verify both real phones over trusted TLS and recheck aggregate counts after two genuine saves.
+
+- [x] Prepare [independent operation](docs/HANDOFF.md), reproducible study PDFs and a synthetic journal recovery test.
+- [ ] Verify encrypted private backups, complete an isolated private recovery drill and refresh evidence at the requested final handover.
+
+## Current engineering checkpoint
+
+- [x] Prepare optional manual-first guidance, protected recurring-area review, operator-mediated synthetic erasure and mixed read/write checks.
+- [x] Verify offline tracking and tensor serialization on disposable fixtures. Add independent-group calibration tests without fitting on reviewed data.
+- [ ] Obtain independent human review, resolve the Pillow release gate and complete [physical QA](docs/portfolio.md#physical-qa-handoff).
+
+- [x] Local citizen platform, private evidence and human duplicate review.
+- [x] Add manual photo covering, text print view, lexical ordering, protected grid groups and read-only road review aggregation.
+- [x] Rehearse disposable PostgreSQL restore, limited concurrency and container builds.
+- [ ] Complete human review and separately authorize a frozen experiment. See [experiment gates](docs/vision/experiment.md).
+- [ ] Evaluate independent examples, calibration, explanation quality and rollback before exposing suggestions. Obtain suitable licensed multilingual, waste and duration datasets separately.
+- [ ] Close [security risks](docs/security/risk-register.md), verify hosted CI, qualify private staging and obtain release approval.
+
 ## Proposed product work
 
 M6B approved. M6C through M6E authorized sequentially for local development. See the [local operator guide](docs/local-platform.md). Later work and public deployment remain gated. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.

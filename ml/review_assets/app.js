@@ -145,6 +145,11 @@ async function openImage(index=null){
   $("progress").value=current.count;$("progress").max=current.total;
   $("summary").textContent=current.count+" / "+current.total+" saved";
   $("counts").replaceChildren();
+  if(current.overall){
+    const line=document.createElement("div"),value=document.createElement("b");
+    value.textContent=current.combined+" / "+current.overall;
+    line.append("Team saved",value);$("counts").append(line);
+  }
   for(const el of document.querySelectorAll('input[name="decision"]')){
     el.checked=false;
     const line=document.createElement("div"),value=document.createElement("b");
@@ -164,6 +169,7 @@ async function openImage(index=null){
 async function session(){
   const user=await request("api/session");
   csrf=user.csrf;$("alias").textContent=user.alias;
+  document.querySelector(".heading small").textContent="Reviewer · "+user.alias;
   $("options").replaceChildren();
   for(const text of user.choices){
     const label=document.createElement("label"),radio=document.createElement("input");

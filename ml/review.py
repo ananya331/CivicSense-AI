@@ -31,24 +31,31 @@ def checked(path, expected):
     return content
 
 
-def inventory():
+def inventory(*, development_only=False):
     root = folder()
     source = json.loads(checked(root / "source.json", SOURCE_HASH))
     files = {r["id"]: r for r in source["files"]}
     if source["version"] != VERSION or len(files) != 600:
         raise ValueError("Wrong snapshot")
     # Hash the original bytes only. Never display test pixels or parse test labels.
-    for key, record in files.items():
-        for suffix in ("jpg", "xml"):
-            checked(root / "raw" / f"{key}.{suffix}", record[suffix])
+    if not development_only:
+        for key, record in files.items():
+            for suffix in ("jpg", "xml"):
+                checked(root / "raw" / f"{key}.{suffix}", record[suffix])
     splits = json.loads(SUMMARY.read_text(encoding="utf8"))["split_sha256"]
     rows = []
     for split in (*ALLOWED, "test", "quarantine"):
+        if development_only and split not in ALLOWED:
+            continue
         data = checked(root / f"{split}.json", splits[split])
         if split in ALLOWED:
             for row in json.loads(data):
                 if row["split"] != split or row["id"] not in files:
                     raise ValueError("Partition mismatch")
+                if development_only:
+                    key = row["id"]
+                    for suffix in ("jpg", "xml"):
+                        checked(root / "raw" / f"{key}.{suffix}", files[key][suffix])
                 rows.append(
                     {
                         **row,
@@ -113,7 +120,7 @@ def revision(db, reviewer, row):
     ).fetchone()[0]
 
 
-def record(db, reviewer, row, first, decision, note, *, expected=None):
+def record(db, reviewer, row, first, decision, note, *, expected=None, exclusive=False):
     identity(reviewer)
     if (
         row["split"] not in ALLOWED
@@ -141,6 +148,14 @@ def record(db, reviewer, row, first, decision, note, *, expected=None):
     )
     with db:
         db.execute("BEGIN IMMEDIATE")
+        if (
+            exclusive
+            and db.execute(
+                "SELECT 1 FROM events WHERE image=? AND reviewer<>? LIMIT 1",
+                (row["id"], reviewer),
+            ).fetchone()
+        ):
+            raise Conflict("Another reviewer saved this image. Restart paired review.")
         if expected is not None and revision(db, reviewer, row) != expected:
             raise Conflict(
                 "A newer decision exists. Reload this image before revising."

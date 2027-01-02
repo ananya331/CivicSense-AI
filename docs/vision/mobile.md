@@ -1,5 +1,29 @@
 # Private road review on a phone or computer
 
+## Two people at once
+
+Use one laptop process. Both phones must be on the same trusted Private network. Check Get-NetConnectionProfile and Get-NetIPAddress -InterfaceAlias Wi-Fi -AddressFamily IPv4 in PowerShell. Confirm the prefix, IP and both devices before each launch. Use a certificate trusted by both devices whose subject alternative name includes the laptop IP. Keep its key outside the repository and sync folders. Never bypass a certificate warning. Use only a narrowly scoped Private firewall exception if needed. Stop the session before changing networks.
+
+```powershell
+$wifi = Get-NetIPAddress -InterfaceAlias Wi-Fi -AddressFamily IPv4
+if ((Get-NetConnectionProfile -InterfaceAlias Wi-Fi).NetworkCategory -ne 'Private') { throw 'Private Wi-Fi required' }
+$first = Read-Host "Ananya phone IPv4"
+$second = Read-Host "Ajay phone IPv4"
+$cert = Read-Host "Trusted server certificate PEM path"
+$key = Read-Host "Private server key PEM path"
+.\.venv\Scripts\python.exe -m ml.review_web --reviewer ananya --partner ajay --lan $wifi.IPAddress --prefix $wifi.PrefixLength --phones $first $second --cert $cert --key $key
+```
+
+Use the exact HTTPS address printed locally. The first phone can use only the first code and the second phone only the second code. Keep the window private. Check the reviewer name above Pothole review before choosing a label. Codes accept mixed case, spaces and optional hyphens. Check the latest window, phone IP and alias if a code fails. After eight attempts wait one minute. Idle sessions expire after 30 minutes. Ctrl+C stops the application. Repeat the commands after stopping or when four hours have elapsed. New codes invalidate old codes.
+
+For a verified shared gateway only, use the same source address twice and append --shared. Both logins are then protected by separate codes and separate browser sessions, with no address distinction. Never reuse a single browser profile for both. If devices have different addresses remove --shared. Do not manually give two devices the same IP.
+
+To generate a short-lived local certificate after verifying the protected backup directory, run .\.venv\Scripts\python.exe -m scripts.review_tls $wifi.IPAddress from the root. Use server.pem and server.key locally. Transfer only CivicSense-Review.crt directly to the two managed phones and verify its SHA-256 against the laptop output. Installing a root certificate extends device trust. Remove this temporary root after review. Never install an unknown certificate or ignore warnings. Keep issuer.pem and server.key on the laptop. The issuer signing key is discarded. Regenerate and replace trust after expiry or an IP change. See [Android](https://support.google.com/pixelphone/answer/2844832?hl=en) and [iOS](https://support.apple.com/en-us/102390).
+
+Confirmed reviews stay with the original reviewer. At startup the server alternates remaining train and validation items between queues. Pending assignments can change on restart. Sign out before stopping. Do not run another reviewer against this journal. After the first choice compare source boxes, confirm the decision and use **Save and continue**. Wait for **Review saved**. The server commits immediately. Never assume an unfinished choice was saved. Expand progress to see Team saved. Totals refresh on opening the next image or Resume. If unsure after a disconnect, check progress before repeating a decision.
+
+Use the individual instructions below only for a separate single-reviewer session.
+
 This tool is for the Indian RDD2022 development queue only. Human verification is approved and independent of M5. It needs the prepared local subset and existing analysis environment. No phone app, account registration or extra installation is required. Python 3.12.10, Tornado 6.6.2 and Pillow 13.0.0 were already installed. Tornado provides HTTP handling through the existing Jupyter dependencies. FastAPI now supports the [citizen application](../architecture.md).
 
 ## Connect from Windows

@@ -1,6 +1,10 @@
 # Contributing to CivicSense AI
 
+Review changes to shared-source access and temporary device trust explicitly. Confirm private backups remain excluded. Verify predecessor heads and check deployment authorization separately from merge authorization.
+
 ## Review and merge workflow
+
+For merged or closed requests, compare the original head and the current implementation. Record remaining defects in docs/pr-audit.md and link a regression-tested correction against main. Obtain fresh permission for any retrospective comment. Never backdate decisions or present assisted analysis as independent sign-off. Use COMMENT when evidence is insufficient, REQUEST_CHANGES for blockers and APPROVE only after all applicable gates and human acceptance.
 
 Apply this process to each new PR and every subsequent push, including merges from a dependency.
 

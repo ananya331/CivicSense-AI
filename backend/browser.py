@@ -2,11 +2,8 @@
 
 import os
 import secrets
-from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
-from threading import Lock
-from time import monotonic
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import EmailStr, Field, SecretStr, field_validator
@@ -26,6 +23,7 @@ from backend.accounts import (
 )
 from backend.contracts import Contract, Credentials, Name, Profile, Registration
 from backend.factors import blocked
+from backend.limits import Windows
 from backend.models import Audit, Challenge, Login, User, now
 
 router = APIRouter(tags=["Browser accounts"])
@@ -59,23 +57,15 @@ class AccountLimits:
     """Per-process complement to the IP budget. Drop inactive keys."""
 
     def __init__(self):
-        self.lock = Lock()
-        self.attempts = {}
+        self.attempts = Windows()
 
     def check(self, email: str, kind: str):
-        with self.lock:
-            instant = monotonic()
-            self.attempts = {
-                k: v for k, v in self.attempts.items() if v[-1] > instant - 60
-            }
-            hits = self.attempts.setdefault((digest(email.lower()), kind), deque())
-            while hits and hits[0] <= instant - 60:
-                hits.popleft()
-            if len(hits) >= (6 if kind == "login" else 3):
-                raise HTTPException(
-                    429, "Try again in one minute", headers={"Retry-After": "60"}
-                )
-            hits.append(instant)
+        if not self.attempts.allow(
+            (digest(email.lower()), kind), 6 if kind == "login" else 3
+        ):
+            raise HTTPException(
+                429, "Try again in one minute", headers={"Retry-After": "60"}
+            )
 
 
 class Address(Contract):

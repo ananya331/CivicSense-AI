@@ -36,6 +36,19 @@ checkpoints/
 *.pt
 *.pth
 *.onnx
+*.safetensors
+*.joblib
+*.pkl
+*.sqlite*
+*.dump
+*.db
+*.key
+*.pem
+*.pfx
+*.p12
+*.dump
+*.bundle
+*.crt
 
 # OS
 .DS_Store
@@ -52,3 +65,5 @@ human-review/
 reviews.sqlite3*
 mlflow.db
 mlartifacts/
+/CivicSense_AI_Complete_Project_and_Interview_Guide.pdf
+/CivicSense_AI_Quick_Interview_Revision.pdf

@@ -9,6 +9,7 @@ import {
   CircleAlert,
 } from 'lucide-react'
 import { validatePhoto, decodePhoto } from './photo'
+import { Mask } from './Mask'
 
 interface Preview {
   file: File
@@ -26,6 +27,7 @@ export function PhotoPicker({
   const [photo, setPhoto] = useState<Preview | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [masking, mask] = useState(false)
   const [drag, setDrag] = useState(false)
   const gallery = useRef<HTMLInputElement>(null)
   const camera = useRef<HTMLInputElement>(null)
@@ -44,6 +46,7 @@ export function PhotoPicker({
     }
   }, [])
   function remove() {
+    mask(false)
     sequence.current++
     if (photo) release(photo.url)
     setPhoto(null)
@@ -93,6 +96,10 @@ export function PhotoPicker({
     event.target.value = ''
     void choose(files)
   }
+  if (photo && masking) return <Mask url={photo.url} discard={remove} apply={file => {
+    remove()
+    void choose([file])
+  }} />
   return (
     <section aria-labelledby="photo-heading">
       <h2 id="photo-heading">
@@ -135,9 +142,14 @@ export function PhotoPicker({
             <img
               className="preview"
               src={photo.url}
-              alt="Selected issue preview"
+              alt={t('Selected photo')}
             />
             <p>{photo.file.name}</p>
+            <button type="button" className="secondary" disabled={busy} onClick={() => {
+              change?.(null)
+              pending?.(true)
+              mask(true)
+            }}>{t('Cover faces and plates')}</button>
           </>
         ) : (
           <>

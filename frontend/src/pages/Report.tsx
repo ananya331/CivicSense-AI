@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { LockKeyhole, MapPin } from 'lucide-react'
 import { Metadata } from '../components/Page'
 import { PhotoPicker } from '../features/PhotoPicker'
+import { Guidance } from '../features/Guidance'
 import { ids, isIssue, issues } from '../features/issues'
 import '../styles/report.css'
 
@@ -48,6 +49,8 @@ function Draft({
 
   const [id] = useState(() => crypto.randomUUID())
   const [file, pick] = useState<File | null>(null)
+  const [description, describe] = useState('')
+  const [category, select] = useState<string>(isIssue(initial) ? initial : '')
   const [checking, check] = useState(false)
   const [busy, setBusy] = useState(false)
   const [gps, locate] = useState<GeolocationCoordinates>()
@@ -113,7 +116,7 @@ function Draft({
           )}{' '}
           {citizen ? (
             t(
-              'Only Submit report sends this to CivicSense AI. No municipal submission.',
+              'Submitting saves your report here. Nothing is sent to the municipality.',
             )
           ) : (
             <>
@@ -141,7 +144,8 @@ function Draft({
               id="issue"
               name="category"
               required
-              defaultValue={isIssue(initial) ? initial : ''}
+              value={category}
+              onChange={e => select(e.target.value)}
               autoComplete="off"
             >
               <option value="">{t('Choose a category')}</option>
@@ -151,12 +155,11 @@ function Draft({
                 </option>
               ))}
             </select>
-            <p className="tip">
-              {t('Choose manually. AI suggestions aren’t available yet.')}
-            </p>
             <label htmlFor="description">{t('What did you notice?')}</label>
             <textarea
               id="description"
+              value={description}
+              onChange={e => describe(e.target.value)}
               name="description"
               required
               autoComplete="off"
@@ -165,6 +168,10 @@ function Draft({
               rows={4}
               placeholder={t('Describe the problem and how it affects people.')}
             />
+            {citizen && !checking && <Guidance file={file} description={description} choose={value => {
+              select(value)
+              document.getElementById('issue')?.focus()
+            }} />}
             <label htmlFor="location">
               <MapPin size={17} />
               {t('Location')}

@@ -11,7 +11,7 @@ from PIL import Image
 from tornado.testing import AsyncHTTPTestCase
 
 from ml import review
-from ml.review_web import State, app, bind_address
+from ml.review_web import State, app, bind_address, paired_network
 
 
 def fixture():
@@ -161,6 +161,72 @@ class TestHTTP(AsyncHTTPTestCase):
             other.close()
         assert self.post("save", **args).code == 409
 
+    def test_paired_sessions(self):
+        state = self._app.settings["state"]
+        rows = [fixture() | {"id": str(i)} for i in range(4)]
+        state = State(self.db, rows, "one", state.origin, partner="two")
+        self._app.settings["state"] = state
+        sessions = []
+        for alias in ("one", "two"):
+            self.headers = {
+                "Origin": state.origin,
+                "Content-Type": "application/json",
+                "X-Review": "1",
+            }
+            code = state.codes[alias].lower().replace("-", " ")
+            result = self.post("login", code=code)
+            assert result.code == 200
+            self.headers["Cookie"] = result.headers["Set-Cookie"].split(";")[0]
+            user = json.loads(self.fetch("/api/session", headers=self.headers).body)
+            assert user["alias"] == alias
+            self.headers["X-CSRF"] = user["csrf"]
+            assert self.post("open", index=2).code == 400
+            view = self.open_view()
+            sessions.append((self.headers, view))
+        for i, (headers, view) in enumerate(sessions):
+            self.headers = headers
+            assert (
+                self.post(
+                    "reveal", view=sessions[1 - i][1], choice=review.DECISIONS[2]
+                ).code
+                == 409
+            )
+            for action in ("reveal", "save"):
+                assert (
+                    self.post(action, view=view, choice=review.DECISIONS[2]).code == 200
+                )
+        for headers, _ in sessions:
+            self.headers = headers
+            status = json.loads(self.post("open").body)
+            assert (
+                status["count"],
+                status["total"],
+                status["combined"],
+                status["overall"],
+            ) == (1, 2, 2, 4)
+        other = review.database(Path(self.temp.name))
+        try:
+            restarted = State(other, rows, "one", state.origin, partner="two")
+            assert set(review.latest(other, "one")) == {"0"}
+            assert set(review.latest(other, "two")) == {"1"}
+            assert restarted.codes != state.codes
+            with pytest.raises(review.Conflict):
+                review.record(
+                    other,
+                    "two",
+                    rows[0],
+                    review.DECISIONS[2],
+                    review.DECISIONS[2],
+                    "",
+                    exclusive=True,
+                )
+        finally:
+            other.close()
+
+    def test_device_restriction(self):
+        self.state.clients = {self.state.alias: "192.168.1.2"}
+        assert self.post("login", code=self.state.code).code == 403
+
 
 @pytest.mark.parametrize("split", ["test", "quarantine"])
 def test_block_sealed_queues(split):
@@ -174,6 +240,21 @@ def test_private_binding():
     for ip in ("0.0.0.0", "8.8.8.8", "::", "169.254.0.1"):
         with pytest.raises(ValueError):
             bind_address(ip)
+
+
+def test_paired_wifi_requires_tls_and_two_local_phones():
+    host = "192.168.1.8"
+    phones = ["192.168.1.2", "192.168.1.3"]
+    assert str(paired_network(host, 24, phones, True)) == "192.168.1.0/24"
+    assert (
+        str(paired_network(host, 24, phones[:1] * 2, True, shared=True))
+        == "192.168.1.0/24"
+    )
+    with pytest.raises(ValueError):
+        paired_network(host, 24, phones, False)
+    for pair in (None, phones[:1] * 2, [host, phones[0]], [phones[0], "192.168.2.1"]):
+        with pytest.raises(ValueError):
+            paired_network(host, 24, pair, True)
 
 
 def test_two_writers(tmp_path):
@@ -193,3 +274,36 @@ def test_two_writers(tmp_path):
 
     with ThreadPoolExecutor(2) as pool:
         assert sorted(pool.map(writer, review.DECISIONS[2:4])) == ["saved", "stale"]
+
+
+def test_paired_concurrent_commits(tmp_path):
+    review.database(tmp_path).close()
+    barrier = Barrier(2)
+
+    def save(alias):
+        db = review.database(tmp_path)
+        try:
+            barrier.wait(timeout=5)
+            review.record(
+                db,
+                alias,
+                fixture() | {"id": alias},
+                review.DECISIONS[2],
+                review.DECISIONS[2],
+                "",
+                expected=0,
+                exclusive=True,
+            )
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(save, ("first", "second")))
+    db = review.database(tmp_path)
+    try:
+        assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+        assert db.execute("SELECT count(DISTINCT image) FROM events").fetchone() == (2,)
+        for name in ("first", "second"):
+            assert list(review.latest(db, name)) == [name]
+    finally:
+        db.close()
