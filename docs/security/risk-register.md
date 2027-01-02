@@ -1,5 +1,7 @@
 # Security risk register
 
+Image processing boundary (2 January 2027). Both Python environments pin Pillow 13.1.0. No direct ImageMath use found. The direct backend audit reported no matches and 86 Windows tests passed on the correction branch. Confirm CVE-2026-137940 remediation against upstream before release. A clean audit alone cannot establish that the underlying issue was fixed.
+
 Baseline 2027-01-01 · M6A working tree. All rows open. Severity estimates potential impact and exposure if the feature goes live without controls. These are planning risks, not confirmed exploits. Critical means potential system-wide compromise. High includes serious private data or account exposure. Medium includes limited disruption. Low covers minor residual impact. Critical and high findings block launch pending remediation and retest.
 
 | ID | Severity and risk | Owner and mitigation | Evidence available | Unresolved verification |
