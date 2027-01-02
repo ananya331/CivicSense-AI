@@ -36,6 +36,12 @@ checkpoints/
 *.pt
 *.pth
 *.onnx
+*.safetensors
+*.joblib
+*.pkl
+*.sqlite*
+*.dump
+*.db
 
 # OS
 .DS_Store
