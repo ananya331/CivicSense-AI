@@ -1,5 +1,7 @@
 # India road experiment card · blocked before fitting
 
+Paired review checkpoint. 33 of 489 development images reviewed. Prior revisions are preserved. Recompute readiness after real saves. The current 24 usable training labels and zero validation labels do not support fitting or reporting evaluation results.
+
 ## Offline verification before approval
 
 Run `python -m ml.readiness` for reviewed and usable counts and the positive fraction among usable labels in each development partition. Null indicates no supported denominator. Keep the journal private. The optional verification environment in `requirements-tracking.txt` runs `python -m scripts.check_tracking` against synthetic arrays and a disposable tracker. It contains no PyTorch or classifier weights.

@@ -262,11 +262,13 @@ async def main():
                 xml="test",
                 split_hash="test",
             )
-            for i in range(2)
+            for i in range(4)
         ]
         sockets = bind_sockets(0, "127.0.0.1")
         origin = f"http://127.0.0.1:{sockets[0].getsockname()[1]}"
-        state = State(db, rows, "ui-fixture", origin, photo=pattern)
+        state = State(
+            db, rows, "ui-fixture", origin, photo=pattern, partner="partner-fixture"
+        )
         server = HTTPServer(app(state))
         server.add_sockets(sockets)
         try:

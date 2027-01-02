@@ -1,5 +1,8 @@
 # CivicSense AI roadmap
 
+- [x] Separate paired review queues and test concurrent journal commits with synthetic inputs.
+- [ ] Verify both real phones over trusted TLS and recheck aggregate counts after two genuine saves.
+
 - [x] Prepare [independent operation](docs/HANDOFF.md), reproducible study PDFs and a synthetic journal recovery test.
 - [ ] Verify encrypted private backups, complete an isolated private recovery drill and refresh evidence at the requested final handover.
 

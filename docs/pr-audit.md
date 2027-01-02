@@ -1,5 +1,7 @@
 # Pull request evidence | 2 January 2027
 
+Recheck before the paired-review update. All PRs target main. #1 head 37846e0 added challenges in 0002. #2 at b4e70ed adds observations and review links in 0003 and 0004. Downgrades drop evidence and links. Require backup before reversal. Ajay's [changes requested](https://github.com/ananya331/CivicSense-AI/pull/2#pullrequestreview-6588902157) applies to cb19457. #4 at 3344727 aligns with [Pillow fix 10641](https://github.com/python-pillow/Pillow/pull/10641). Neither #2 nor #4 reported hosted checks. #3 at 5c345b9 passed both jobs and includes both prerequisite heads. Review #4 first, confirm #2 against updated main, then reassess draft #3. New pushes require fresh review. No approval inferred from mergeability.
+
 Assisted engineering assessment. This inventory supplements the earlier reviews. No new human sign-off. All four PRs were opened by ananya331. Check live head IDs and required checks before any disposition.
 
 | PR | Evidence and risk | Recommended disposition |

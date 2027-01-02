@@ -1,5 +1,9 @@
 # Security risk register
 
+Latest storage evidence supersedes the earlier hold on copying. Owner confirmed BitLocker protection on C:. The restricted destination is outside the detected OneDrive root. Local restore verified the source, both guides, all journal events and PostgreSQL revision and table counts. Same-device failure remains possible. Shared-source phone sessions lose per-device network distinction. Require separate codes and browsers. A root certificate adds temporary device trust and must be removed after review.
+
+Paired reviewer checkpoint. 124 tests per database passed. Synthetic paired sessions isolated views, rejected unauthorized addresses and saved to a reopened SQLite journal. Concurrent separate writers committed successfully. A real phone TLS and firewall rehearsal is still required. No live write test without genuine reviewer action. See [current assessment](review-checkpoint.md).
+
 Recovery update, 2 January 2027. Both isolated suites passed 120 tests including a synthetic SQLite WAL restore, missing input and overwrite refusal. A restored source bundle passed Git integrity checks. Private destination encryption could not be verified. No private backup or real recovery claim. Require confirmed encryption, an off-device copy, restricted access, recovery key custody and an isolated full restore. Latest loopback probe passed 60/60 readiness and 36/36 mixed requests, p95 179.5 and 125.1 ms respectively. Earlier measurements below are historical.
 
 Image processing boundary (2 January 2027). Both Python environments pin Pillow 13.1.0. No direct ImageMath use found. The direct backend audit reported no matches and 86 Windows tests passed on the correction branch. Confirm CVE-2026-137940 remediation against upstream before release. A clean audit alone cannot establish that the underlying issue was fixed.

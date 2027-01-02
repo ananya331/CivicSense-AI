@@ -1,4 +1,6 @@
 # CivicSense AI | Independent operation
+
+Current instructions supersede older checkpoints below. Read [paired review](vision/mobile.md), [private backups](BACKUP_AND_RECOVERY.md), [security verification](security/review-checkpoint.md) and [continuation prompt](NEXT_SESSION_PROMPT.md). A protected local rehearsal verified all 35 existing events for 33 distinct images, 10 PostgreSQL tables at revision 0004, source restoration and both guides. Independent encrypted storage and physical phone tests remain outstanding.
 ## 2 January 2027 • development snapshot
 Use feature/ml-readiness for the complete prototype. origin/main has #1 only. Local main may lag. Preserve work with git status -sb and git branch -avv before switching. No paid assistant is required. The owner decides merges and deployments separately.
 
@@ -73,7 +75,7 @@ pg_restore --list "$encryptedDirectory\civic.dump"
 createdb -h 127.0.0.1 -p $isolatedPort -U $restoreOwner civic_rehearsal
 pg_restore --exit-on-error --no-owner --no-acl -h 127.0.0.1 -p $isolatedPort -U $restoreOwner -d civic_rehearsal "$encryptedDirectory\civic.dump"
 ```
-Check each exit code before continuing. Restore roles and grants separately from reviewed provisioning. Compare revision, counts by table, relationships, evidence accessibility and denial cases. Copy private files only as authorized, preserving sealed partitions as opaque archives under the custodian's control. Compare manifest checksums, journal integrity and counts in a separate encrypted recovery tree. Never launch dev_db.py against restored private data. Keep recovery keys separately. Record dates, hashes and results privately. Repeat after reviews and at final handover. Private backup pending authorization.
+Check each exit code before continuing. Restore roles and grants separately from reviewed provisioning. Compare revision, counts by table, relationships, evidence accessibility and denial cases. Copy private files only as authorized, preserving sealed partitions under the custodian's control. Compare manifest checksums, journal integrity and counts in a separate encrypted recovery tree. Never launch dev_db.py against restored private data. Keep recovery keys separately. Record dates, hashes and results privately. Repeat after reviews and at final handover.
 
 ## Packaging and release
 ```powershell

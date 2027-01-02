@@ -1,5 +1,7 @@
 # Threat model
 
+Two-phone annotation adds a boundary between the trusted laptop and two private devices. A stale code, alias mix-up or another client could invalidate labels. Require per-phone IP checks, HTTPS, separate random codes and server-side queue selection for paired LAN use. Never trust client reviewer fields. An exclusive ownership check inside the write transaction prevents cross-reviewer saves. Shared devices, compromised Wi-Fi, stale DHCP addresses, shoulder surfing and an improperly installed trust anchor remain risks.
+
 The review journal crosses a storage boundary during backup. Operators must verify the destination is encrypted, offline and access controlled. Explicit confirmation and path exclusions cannot detect every synchronization client. The tool refuses overwrites, compares the restored event rows in memory and prints counts only. Keep failed copies isolated and treat them as unverified.
 
 Image processing boundary (2 January 2027). Both Python environments pin Pillow 13.1.0. No direct ImageMath use found. The direct backend audit reported no matches and 86 Windows tests passed on the correction branch. Confirm CVE-2026-137940 remediation against upstream before release. A clean audit alone cannot establish that the underlying issue was fixed.

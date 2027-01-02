@@ -10,7 +10,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Thread
+from threading import Barrier, Thread
 from unittest.mock import patch
 
 import psycopg
@@ -36,6 +36,48 @@ def probe(address):
         return (time.perf_counter() - start) * 1000
     finally:
         connection.close()
+
+
+def scale_probe(address):
+    """Synchronized synthetic readiness bursts on our own temporary API only."""
+    import psutil
+
+    if address[0] != "127.0.0.1":
+        raise ValueError("Loopback required")
+    process = psutil.Process()
+    for size in (10, 25, 50, 100):
+        if psutil.virtual_memory().available < 600 * 1024**2:
+            print("Scale probe stopped before", size, "for memory headroom")
+            break
+        barrier = Barrier(size + 1, timeout=15)
+
+        def run_one(_):
+            barrier.wait()
+            try:
+                return probe(address)
+            except (RuntimeError, OSError, http.client.HTTPException):
+                return None
+
+        with ThreadPoolExecutor(max_workers=size) as pool:
+            futures = [pool.submit(run_one, i) for i in range(size)]
+            process.cpu_percent()
+            start = time.perf_counter()
+            barrier.wait()
+            results = [f.result() for f in futures]
+            elapsed = time.perf_counter() - start
+            cpu = process.cpu_percent()
+            rss = process.memory_info().rss / 1024**2
+        times = sorted(t for t in results if t is not None)
+        print(
+            f"Readiness burst {len(times)}/{size}, {len(times) / elapsed:.1f} ok/s, "
+            f"combined process {cpu:.1f}% CPU, {rss:.1f} MiB RSS",
+            flush=True,
+        )
+        if len(times) != size:
+            raise RuntimeError("Readiness failures, stopping scale test")
+        print(
+            f"mean {sum(times) / size:.1f} ms, p95 {times[(95 * size - 1) // 100]:.1f} ms"
+        )
 
 
 def mixed_probe(address, owner_url):
@@ -186,6 +228,8 @@ def check_server(url: str, owner_url: str):
             with ThreadPoolExecutor(max_workers=6) as pool:
                 times = sorted(pool.map(probe, [sock.getsockname()] * 60))
             print(f"Readiness 60/60, six clients, p95 {times[56]:.1f} ms", flush=True)
+            if os.getenv("CIVIC_SCALE") == "1":
+                scale_probe(sock.getsockname())
             if os.getenv("CIVIC_BROWSER"):
                 if os.getenv("CIVIC_PUBLIC_QA"):
                     for suite in ("browser", "pwa"):

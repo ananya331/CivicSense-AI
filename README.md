@@ -1,5 +1,7 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+[Paired image review](docs/vision/mobile.md) · [Backup and recovery](docs/BACKUP_AND_RECOVERY.md) · [Security and performance evidence](docs/security/review-checkpoint.md)
+
 [Independent setup and recovery](docs/HANDOFF.md) · [Study guide source](docs/study/README.md) · [PR audit notes](docs/pr-audit.md)
 
 [CV wording and interview practice](docs/portfolio.md) · [Device QA checklist](docs/portfolio.md#physical-qa-handoff) · [Indian dataset review](docs/datasets/readiness-update.md) · [Privacy operations](docs/security/local-operations.md)

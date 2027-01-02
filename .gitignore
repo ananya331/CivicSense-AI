@@ -42,6 +42,13 @@ checkpoints/
 *.sqlite*
 *.dump
 *.db
+*.key
+*.pem
+*.pfx
+*.p12
+*.dump
+*.bundle
+*.crt
 
 # OS
 .DS_Store

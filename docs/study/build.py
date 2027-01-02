@@ -237,6 +237,7 @@ GROUP BY c.id;""")
             "33 reviewed of 489 development images. 24 usable, including 4 positives (16.7%). All 99 validation items remain pending. Source: ml.readiness and docs/vision/summary.json.",
             10,
         )
+        para("Paired mode binds one session to one reviewer queue. Use the two assigned phone addresses and a trusted HTTPS certificate. In ml/review.py, BEGIN IMMEDIATE serializes competing writes before the ownership and revision checks. Confirm Save and continue. Pending work is balanced again on restart. Never treat an unfinished choice as a label.",10)
     if k == 10:
         diagram(
             "10.3    Custom CNN / proposed fit",
@@ -274,6 +275,7 @@ GROUP BY c.id;""")
         code(
             "tests/test_browser_auth.py     role and submission cases\ntests/test_calibration.py      synthetic calibration and artifacts\ntests/test_backup_reviews.py   isolated journal restore\nscripts/test_postgres.py       disposable integration checks"
         )
+        para("Update: 124 tests per database including paired review. Scripts/test_postgres.py with CIVIC_SCALE=1 synchronizes clients with a barrier. Local readiness p95 rose from 94.6 ms at 10 to 930 ms at 100. Combined client/server memory reached 104.7 MiB at the last sample. This does not measure sustained user capacity. Scheduled CI requires the workflow on the default branch.",10)
     if k == 16:
         code(
             "git status -sb\ngit config --local user.email\ngh api user --jq .login\ngh pr view 3 --json headRefOid,reviewDecision,mergeable"
@@ -388,6 +390,7 @@ for short in (False, True):
                     para(s)
             page("02   Evidence and commands")
             para(chapters[14][2])
+            para("Latest: 124 tests per database. Paired review isolates queues and uses transaction locks. Private Wi-Fi requires trusted HTTPS and both phone addresses. A burst of 100 readiness calls passed at p95 930 ms. It does not measure uploads.",10)
             para(
                 "33 of 489 development reviews. 24 usable training labels and no usable validation labels. No trained model, accuracy estimate or production release."
             )

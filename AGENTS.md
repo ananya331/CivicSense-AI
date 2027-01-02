@@ -1,5 +1,7 @@
 # CivicSense AI working agreement
 
+Preserve active paired review. Never test writes against the real journal. Keep certificates and backups outside Git and synchronized storage. Verify a fresh isolated recovery before handover.
+
 Apply CONTRIBUTING.md to every revision, including drafts and historical audits. Ananya reviews Ajay's work and Ajay reviews Ananya's. Require the reviewer's independent assessment and fresh explicit authorization for the exact revision, disposition and account. Verify CLI identity before GitHub writes, verify published evidence and restore Ananya's CLI identity. Only the owner can authorize a merge commit after checks and review. Maintain docs/HANDOFF.md and the editable study material. Never put private backup material in Git.
 
 For every new or updated pull request follow the [review and merge workflow](CONTRIBUTING.md#review-and-merge-workflow). Require a genuine cross-contributor review of the current head and separate owner authorization to merge.
