@@ -1,5 +1,15 @@
 # Security risk register
 
+## Local checkpoint · 2027-01-02
+
+Release remains blocked. Scope and limitations supersede older evidence below.
+
+- **R4/R5.** Synthetic Chrome tests verified an opaque cover on an exported JPEG and disabled submission during editing. The tool depends on human selection. Uncovered details, shared devices, printing, browser-generated headers, retention and deletion remain risks. Both trend and map groups require five distinct users. Time differencing and multiple accounts remain possible.
+- **R6.** PostgreSQL 17.12, 100 tests passed, restricted runtime checks and migration round trip passed. With six clients 60 of 60 readiness requests succeeded, p95 55.1 ms in the final integrated run. The earlier 503 was not reproduced. No sustained write-load conclusion. Disposable pg_dump and pg_restore matched revision and account count only. Production recovery and key restoration remain open.
+- **R7.** Gitleaks 8.30.1 reported no matches across 12 previously reachable commits. New changes scanned separately. Bandit 1.9.4 reported five medium URL-opening findings and low tooling findings in backend, ml and scripts, no high findings. Review redirects, provenance, subprocess paths and assertions before release. Frontend npm audit reported zero findings. Direct pinned backend audit is not transitive coverage.
+- **R11.** The January 2 pip-audit result includes CVE-2026-137940 in Pillow 13.0.0. No fixed release was listed. Do not enable ImageMath evaluation. Recheck upstream, then retest image handling. Trivy 0.77.0 found 54 high findings across 17 distinct vulnerabilities in the original slim API build. A pinned Alpine build with updated busybox, ssl_client and sqlite-libs packages and the final static web image returned no HIGH or CRITICAL matches in the local rescan. This does not close the Pillow finding or establish runtime security.
+- Authentication secrets, delivery and recovery remain development-only. No hosted environment, production identity provider, TLS, legally approved retention schedule or public release. See [release boundaries](../../deploy/README.md).
+
 Baseline 2027-01-01 · M6A working tree. All rows open. Severity estimates potential impact and exposure if the feature goes live without controls. These are planning risks, not confirmed exploits. Critical means potential system-wide compromise. High includes serious private data or account exposure. Medium includes limited disruption. Low covers minor residual impact. Critical and high findings block launch pending remediation and retest.
 
 | ID | Severity and risk | Owner and mitigation | Evidence available | Unresolved verification |

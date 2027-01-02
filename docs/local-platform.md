@@ -1,5 +1,7 @@
 # Citizen reporting, platform review and mobile use
 
+**Current changes.** Cover faces and plates in the local photo editor before uploading. Select every affected square, apply the cover and inspect the result. Removing the photo discards the selection. The tool does not detect identities automatically. Use Print or save text PDF for the browser text view and turn off headers and footers. Download PDF retains the raster option. See the [walkthrough](review-guide.md) and [integrated test instructions](../deploy/README.md).
+
 Local testing only. Keep synthetic accounts, notes and photos free of identifying details. No municipal integration, automatic email, public release or model inference. The annotation application remains separate.
 
 ## Run on Windows

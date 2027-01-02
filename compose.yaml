@@ -1,0 +1,17 @@
+name: civic-sandbox
+services:
+  database:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: civic_sandbox
+      POSTGRES_PASSWORD: ${CIVIC_SANDBOX_PASSWORD:?Set a temporary sandbox password}
+    ports:
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data:rw,size=192m
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "civic_sandbox"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

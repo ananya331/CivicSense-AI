@@ -1,5 +1,14 @@
 # CivicSense AI roadmap
 
+## Current engineering checkpoint
+
+- [x] Local citizen platform, private evidence and human duplicate review.
+- [x] Add manual photo covering, text print view, lexical ordering, protected grid groups and read-only road review aggregation.
+- [x] Rehearse disposable PostgreSQL restore, limited concurrency and container builds.
+- [ ] Complete human review and separately authorize a frozen experiment. See [experiment gates](docs/vision/experiment.md).
+- [ ] Evaluate independent examples, calibration, explanation quality and rollback before exposing suggestions. Obtain suitable licensed multilingual, waste and duration datasets separately.
+- [ ] Close [security risks](docs/security/risk-register.md), verify hosted CI, qualify private staging and obtain release approval.
+
 ## Proposed product work
 
 M6B approved. M6C through M6E authorized sequentially for local development. See the [local operator guide](docs/local-platform.md). Later work and public deployment remain gated. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.

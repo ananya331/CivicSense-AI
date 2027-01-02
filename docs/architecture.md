@@ -1,5 +1,9 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Decision 008 · Keep recommendations reviewable
+
+The [walkthrough and ER diagram](review-guide.md) describe the current flows. Rank only within the authenticated administrator query. Keep vectors in memory and avoid storing scores. Cluster only already suppressed cells, with no access to raw location inputs in the grouping function. Trend publication requires five distinct accounts per category and month. The [road pipeline](vision/experiment.md) is isolated from platform accounts and uploads.
+
 ## Decision 007 · Citizen reports and independent administration
 
 The local modular monolith now implements the [citizen, review and PWA workflows](local-platform.md). The Vite allowlist covers auth, reports, complaints and admin. PostgreSQL migrations 0003 and 0004 add observations, review links, activity timestamps, MFA session proof and replay counters. Existing complaints, users and media remain intact. Keep 0003 and 0004 downgrades confined to disposable tests because they destroy new records.

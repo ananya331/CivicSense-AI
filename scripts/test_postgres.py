@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Thread
 from unittest.mock import patch
@@ -20,6 +21,44 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def docker(*args: str, **kwargs) -> str:
     return subprocess.check_output(["docker", *args], text=True, **kwargs).strip()
+
+
+def probe(address):
+    start = time.perf_counter()
+    connection = http.client.HTTPConnection(*address, timeout=12)
+    try:
+        connection.request("GET", "/health/ready")
+        response = connection.getresponse()
+        response.read()
+        if response.status != 200:
+            raise RuntimeError(f"Readiness HTTP {response.status}")
+        return (time.perf_counter() - start) * 1000
+    finally:
+        connection.close()
+
+
+def restore_check(container):
+    # Only inside this run's disposable tmpfs. No host dump or user database.
+    def pg(*args):
+        return docker("exec", "-u", "postgres", container, *args)
+
+    pg("pg_dump", "-Fc", "-f", "/var/lib/postgresql/data/test.dump", "civic_test")
+    pg("createdb", "restore_check")
+    pg(
+        "pg_restore",
+        "--exit-on-error",
+        "-d",
+        "restore_check",
+        "/var/lib/postgresql/data/test.dump",
+    )
+    query = "select version_num from alembic_version; select count(*) from accounts;"
+    before, after = (
+        pg("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-d", name, "-c", query)
+        for name in ("civic_test", "restore_check")
+    )
+    if not before or before != after:
+        raise RuntimeError("Restore mismatch")
+    print("Restore version and account count matched", flush=True)
 
 
 def check_server(url: str, owner_url: str):
@@ -58,7 +97,17 @@ def check_server(url: str, owner_url: str):
                     print("Uvicorn", path, response.status, flush=True)
                 finally:
                     connection.close()
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                times = sorted(pool.map(probe, [sock.getsockname()] * 60))
+            print(f"Readiness 60/60, six clients, p95 {times[56]:.1f} ms", flush=True)
             if os.getenv("CIVIC_BROWSER"):
+                if os.getenv("CIVIC_PUBLIC_QA"):
+                    for suite in ("browser", "pwa"):
+                        subprocess.run(
+                            ["node", f"tests/{suite}.mjs"],
+                            cwd=ROOT / "frontend",
+                            check=True,
+                        )
                 from uuid import uuid4
 
                 import pyotp
@@ -182,6 +231,7 @@ def main():
                     raise RuntimeError("Excess runtime permissions")
             print("Runtime privilege checks passed", flush=True)
         check_server(api_url, env["CIVICSENSE_DATABASE_URL"])
+        restore_check(container)
         subprocess.run(
             [sys.executable, "scripts/test_windows.py"],
             cwd=ROOT,

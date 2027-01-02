@@ -1,10 +1,16 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+Kolkata residents can document a street issue, keep evidence private, prepare a municipal complaint and follow up. Reviewers can compare possible duplicates and inspect broad patterns without publishing individual locations. This is a local student demonstration with synthetic accounts.
+
+[Walkthrough and architecture diagrams](docs/review-guide.md) · [Privacy-safe screenshots](docs/preview/README.md) · [ML experiment card](docs/vision/experiment.md) · [Testing and deployment gates](deploy/README.md)
+
+The application uses multilingual lexical ranking and density grouping of protected grid cells. The image classifier is awaiting human review and approval. No trained model is serving predictions.
+
 **Current local app · Stages 6C–6E.** [Start the citizen platform, enroll an administrator and verify the PWA](docs/local-platform.md). Use synthetic data only. Older milestone notes describe the earlier state. No public deployment or municipal integration.
 
 **Stage 6B · Local authentication.** Start the isolated PostgreSQL database, API and frontend with the [account guide](docs/authentication.md). Use synthetic accounts only. Public registration, real email and deployment remain blocked.
 
-An independent student project for Indian cities, starting with Kolkata, West Bengal. The planned mobile-friendly MVP supports multilingual reports, optional images, manual classification, tracking and reviewer analytics. Submission does not contact KMC or any government agency.
+Submission does not contact KMC or any government agency.
 
 **Milestone 3** includes [geospatial analysis and separate benchmark reports](docs/analysis/README.md), [Kolkata notebook](notebooks/01_kolkata.ipynb) and [NYC notebook](notebooks/02_nyc_benchmark.ipynb). The [historical Kolkata reference](docs/datasets/india.md) lacks wards 142–144. No current routing, Indian complaint statistics, fitted model or deployment is claimed. Map credit DataMeet Trust, Pune chapter, [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/).
 
