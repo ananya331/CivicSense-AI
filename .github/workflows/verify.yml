@@ -45,6 +45,15 @@ jobs:
       - run: python -m pip install -r requirements-analysis.txt -r requirements-backend.txt -r requirements-dev.txt
       - run: python -m pip check
       - run: python scripts/test_windows.py
+      - name: Check local-only tracking on synthetic fixtures
+        shell: pwsh
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'tracking'
+          python -m venv $tools
+          if ($LASTEXITCODE) { throw 'Environment creation failed' }
+          & "$tools/Scripts/python.exe" -m pip install -r requirements-tracking.txt
+          if ($LASTEXITCODE) { throw 'Tracking dependencies failed' }
+          & "$tools/Scripts/python.exe" -m scripts.check_tracking
       - run: npm ci --ignore-scripts
         working-directory: frontend
       - run: npm run lint && npm test && npm run build && npm audit
@@ -53,4 +62,4 @@ jobs:
       - run: ruff check backend ml scripts tests
       - run: bandit -r backend ml scripts -lll
       - name: Dependency release gate
-        run: pip-audit --disable-pip --no-deps -r requirements-backend.txt
+        run: pip-audit --disable-pip --no-deps -r requirements-backend.txt -r requirements-tracking.txt

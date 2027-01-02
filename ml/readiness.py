@@ -66,6 +66,18 @@ def snapshot(db, rows):
         json.dumps(sorted((k, *rows[k], v) for k, v in labels.items())).encode()
     )
     return labels, dict(
+        support={
+            split: dict(
+                reviewed=sum(totals.values()) - totals["pending"],
+                usable=sum(totals[d] for d in DECISIONS[:2]),
+                positive_fraction=(
+                    totals[DECISIONS[0]] / sum(totals[d] for d in DECISIONS[:2])
+                    if any(totals[d] for d in DECISIONS[:2])
+                    else None
+                ),
+            )
+            for split, totals in counts.items()
+        },
         version=VERSION,
         counts=counts,
         labels_sha256=fingerprint,

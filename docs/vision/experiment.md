@@ -1,5 +1,13 @@
 # India road experiment card · blocked before fitting
 
+## Offline verification before approval
+
+Run `python -m ml.readiness` for reviewed and usable counts and the positive fraction among usable labels in each development partition. Null indicates no supported denominator. Keep the journal private. The optional verification environment in `requirements-tracking.txt` runs `python -m scripts.check_tracking` against synthetic arrays and a disposable tracker. It contains no PyTorch or classifier weights.
+
+`ml.calibration.calibrate` selects a positive temperature from a fixed grid by binary cross-entropy on reserved groups and compares Brier loss on disjoint validation groups. Use only preassigned independent groups with support for both classes. Never use the sealed test sample for calibration. `decision` supports a manual abstention interval. No operating point has been approved. Any negative classifier result means no visible pothole, never that the road is safe.
+
+MobileNet weights must be local safetensors within the size limit and match a separately verified SHA-256 before strict state loading. No approved weight file exists. The API takes no client-supplied model or threshold. A future release must bind a signed model version, audited local adapter and approved preprocessing to the application. Until then the adviser remains disabled. Disable it again before rolling back any affected release.
+
 **Intended use.** Private evaluation of image-level pothole presence on [RDD2022 India](README.md). This is a protocol, with no released model, score, confidence, bounding box or repair recommendation. A negative means no visible pothole. Other damage may still exist. No waste prediction, training on citizen reports or public distribution of photographs or weights.
 
 ## Reproduce the review decision

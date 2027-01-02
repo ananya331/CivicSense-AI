@@ -4,9 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+from ml.artifact import verified_bytes
 from ml.evaluation import evaluate
 from ml.readiness import inspect_reviews
-from ml.review import checked
 
 MODELS = ("majority", "cnn", "mobilenet")
 
@@ -73,7 +73,9 @@ def run(kind, approved_digest, weights=None, weights_sha=None):
         if not weights or not weights_sha:
             raise ValueError("Supply reviewed weights and independent digest")
         model, load = model
-        model.load_state_dict(load(checked(Path(weights), weights_sha)), strict=True)
+        model.load_state_dict(
+            load(verified_bytes(Path(weights), weights_sha)), strict=True
+        )
         model.requires_grad_(False)
         model.classifier = torch.nn.Linear(576, 1)
         result["weights_sha256"] = weights_sha
