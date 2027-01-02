@@ -1,5 +1,13 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Decision 009 · Local advisory and deletion boundaries
+
+The authenticated form checks whether a local suggestion provider is configured. Without one, text and images remain in the draft until submission. With an approved local provider, an explicit button sends only the description, UI language and optional image. The server validates and sanitizes the image. A null result, invalid output or failure leaves category choice manual. The selection remains editable and submission does not call inference. No prediction is currently deployed. See [API contracts](backend.md).
+
+Repeated reporting areas count qualifying months for each category and coarse Kolkata cell after excluding confirmed duplicate sources. Each month requires five distinct accounts. The ten most persistent combinations are review leads, not a diagnosis or an emergency queue. The server uses the same region, city, municipality, date, locality or ward and category criteria when listing and confirming candidates.
+
+The [operator erasure transaction](security/local-operations.md) runs outside the application with a separate local account. Web runtime grants remain unchanged. The test harness exercises authenticated traffic only inside a disposable database and reports timing without payloads.
+
 ## Decision 008 · Keep recommendations reviewable
 
 The [walkthrough and ER diagram](review-guide.md) describe the current flows. Rank only within the authenticated administrator query. Keep vectors in memory and avoid storing scores. Cluster only already suppressed cells, with no access to raw location inputs in the grouping function. Trend publication requires five distinct accounts per category and month. The [road pipeline](vision/experiment.md) is isolated from platform accounts and uploads.

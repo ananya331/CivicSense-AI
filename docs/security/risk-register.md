@@ -65,3 +65,9 @@ Evidence from scripts/test_windows.py and scripts/test_postgres.py with CIVIC_BR
 Browser writes use the citizen submission route. The separate M5 fixture keeps its compatibility writes. Synthetic tests cover citizen and admin restrictions, quota boundaries, rate limits, unchanged retries and added, removed or replaced evidence on submissions and follow-ups. Windows SQLite and disposable PostgreSQL 17.12 each passed 92 tests. Restricted grants, migration reversal and reapplication, and authenticated Chrome flows passed. No schema change was needed. Browser preview capture requires CIVIC_PREVIEWS to be explicitly enabled.
 
 Keep the release hold. The direct backend audit still flags Pillow 13.0.0 (CVE-2026-137940). Rate budgets are per process. Re-encoding changes can cause a conservative retry conflict. A fresh human decision is required on the updated revision.
+
+### ML readiness branch verification
+
+The administrator confirmation endpoint now rechecks duplicate eligibility. Recurring area summaries exclude duplicate sources and require five reporters per qualifying month across at least two months. Repeated queries and local knowledge still require disclosure review. Suggestions remain disabled by default. An enabled request sends the selected draft inputs to the backend before submission. Validate any future adapter and its data handling separately.
+
+Disposable PostgreSQL passed 117 tests, migration reversal and restore checks for revision and account count. Four loopback clients completed 24 reads and 12 writes without retries (49.4 ms p95). This did not reproduce the intermittent 503 or establish production capacity. Chrome simulations covered offline cache isolation and authentication. Synthetic account erasure does not cover production backups. Local Trivy scans of the rebuilt API and web images found no high or critical matches with the cached database. The separate Pillow advisory still blocks release.

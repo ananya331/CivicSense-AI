@@ -7,6 +7,7 @@ import { type Case, date, download } from './records'
 type Summary = {
   reports: number
   links: number
+  recurring: { lat: number; lon: number; category: string; months: number }[]
   trends: { month: string; category: string; count: number }[]
   cells: { lat: number; lon: number; count: number; group: number | null }[]
 }
@@ -112,7 +113,7 @@ export function Analytics() {
                     'North ↑ · 22.40–22.75° N, 88.20–88.55° E. Only cells with at least five different reporters are shown. Blank cells include suppressed records.',
                   )}
                 </p>
-                <div className="geo-grid" aria-hidden>
+                {summary.cells.length > 0 && <div className="geo-grid" aria-hidden>
                   {Array.from({ length: 49 }, (_, i) => {
                     const cell = summary.cells.find(
                       (c) =>
@@ -125,8 +126,8 @@ export function Analytics() {
                       </span>
                     )
                   })}
-                </div>
-              {summary.cells.some((c) => c.group) && <p>{t('Groups join adjacent visible cells. They do not confirm a shared cause.')}</p>}
+                </div>}
+                {summary.cells.some((c) => c.group) && <p>{t('Groups join adjacent visible cells. They do not confirm a shared cause.')}</p>}
               {summary.cells.map((c) => (
                   <p key={c.lat + ',' + c.lon}>
                     {c.lat}–{(c.lat + 0.05).toFixed(2)}° N · {c.lon}–
@@ -135,6 +136,15 @@ export function Analytics() {
                   </p>
                 ))}
                 {!summary.cells.length && <p>{t('Insufficient records')}</p>}
+                <h3>{t('Repeated reporting areas')}</h3>
+                <p>{t('Review areas with more qualifying months first. Each month needs five reporters for the same category. Linked duplicates are excluded. This does not establish severity.')}</p>
+                {summary.recurring.length === 0 ? <p>{t('Insufficient records')}</p> :
+                  <ol>{summary.recurring.map(row => (
+                    <li key={row.lat + ',' + row.lon + row.category}>
+                      <strong>{t(row.category.replaceAll('_', ' '))}</strong> · {row.months} {t('months')}
+                      <br />{row.lat}–{(row.lat + 0.05).toFixed(2)}° N · {row.lon}–{(row.lon + 0.05).toFixed(2)}° E
+                    </li>
+                  ))}</ol>}
               </section>
             </div>
           </details>

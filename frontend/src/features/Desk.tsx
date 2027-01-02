@@ -76,6 +76,7 @@ function Queue() {
   const [status, filter] = useState('')
   const [filters, apply] = useState('')
   const [offset, page] = useState(0)
+  const [attempt, retry] = useState(0)
   useEffect(() => {
     let active = true
     set(undefined)
@@ -95,7 +96,7 @@ function Queue() {
     return () => {
       active = false
     }
-  }, [offset, status, filters])
+  }, [offset, status, filters, attempt])
   return (
     <>
       <form
@@ -160,7 +161,10 @@ function Queue() {
         )}
       </div>
       {error ? (
-        <p role="alert">{t(error)}</p>
+        <div role="alert">
+          <p>{t(error)}</p>
+          <button className="secondary" onClick={() => retry(attempt + 1)}>{t('Try again')}</button>
+        </div>
       ) : !list ? (
         <p role="status">{t('Loading…')}</p>
       ) : (

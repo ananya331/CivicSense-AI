@@ -2,8 +2,12 @@ import { useLocale } from '../app/locale'
 import { Next, Page } from '../components/Page'
 const privacy = [
   [
+    'Removing test records',
+    'Contact the local operator in person to remove your test account, reports and evidence. Enter your password yourself. Never send passwords or codes. Downloads and backups require separate cleanup.',
+  ],
+  [
     'What the site uses',
-    'Drafts stay in this tab until you submit. Submission stores descriptions, locations, photos and optional GPS in local PostgreSQL. Only submit test data. Owners and platform administrators can review it. Data persists until removed by the operator. Leaving the report page clears your draft. A camera app may save its own copy on your device.',
+    'Requesting a suggestion, when available, sends your description and photo for processing. Only submission saves a report with its location and optional GPS. Use test data only. You and platform administrators can review it until the operator removes it. Leaving clears your draft. Your camera may keep a copy.',
   ],
   [
     'On your device',

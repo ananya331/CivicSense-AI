@@ -179,6 +179,8 @@ export async function checkDraft(page, width, snap) {
   assert.deepEqual(requests, [])
   page.off('request', monitor)
   await page.locator('header .brand').click()
+  await page.waitForURL('http://127.0.0.1:4317/')
+  await page.locator('.drop').waitFor({state:'detached'})
   await count(0)
   await page.goBack()
   await page.locator('#location').waitFor()

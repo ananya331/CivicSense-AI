@@ -15,6 +15,12 @@ try {
   const page = await browser.newPage({ colorScheme: 'light' })
   page.setDefaultTimeout(15000)
   const errors = []
+  const capture = async (label) => {
+    if (process.env.CIVIC_QA_DIR) {
+      const {width} = page.viewportSize()
+      await page.screenshot({path:join(process.env.CIVIC_QA_DIR,label+'-'+width+'.png')})
+    }
+  }
   page.on('pageerror', (e) => errors.push(e.message))
   const visit = async (path) => {
     await page.goto(root + path)
@@ -23,7 +29,7 @@ try {
   page.on('response', (r) => {
     if (r.request().method() === 'POST') console.log(r.url(), r.status())
   })
-  if (!process.argv.includes('--flow'))
+  if (!process.argv.includes('--flow') || process.env.CIVIC_PUBLIC_QA)
     for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: width < 768 ? 812 : 900 })
       for (const route of [
@@ -48,6 +54,10 @@ try {
             ),
             route + ' ' + width,
           )
+          if (
+            [390, 1440].includes(width) &&
+            route === 'login'
+          ) await capture('login-' + theme)
           if (
             [390, 1440].includes(width) &&
             route === 'login' &&
@@ -150,6 +160,8 @@ try {
     await page.context().grantPermissions(['geolocation'])
     await page.context().setGeolocation({ latitude: 22.56, longitude: 88.35 })
     await page.locator('main a[href="/report"]').click()
+    await page.getByText(/Choose manually/).waitFor()
+    await capture('report')
     const fillReport = async () => {
       await page.locator('#issue').selectOption('pothole')
       await page.locator('#description').fill('Synthetic test only')
@@ -234,6 +246,7 @@ try {
     for(const width of [320,375,390,430,768,1024,1440,390]){
       await page.setViewportSize({width,height:844})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'citizen '+width)
+      if ([390,1440].includes(width)) await capture('citizen')
     }
     if (process.env.CIVIC_PREVIEWS) await page.screenshot({
       path: '../docs/preview/citizen-fixture-390.png',
@@ -278,6 +291,7 @@ try {
     for(const width of [320,375,390,430,768,1024,1440]){
       await page.setViewportSize({width,height:900})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'administrator '+width)
+      if ([390,1440].includes(width)) await capture('admin')
     }
     const csv = page.waitForEvent('download')
     await page.getByText('Download trends CSV').click()

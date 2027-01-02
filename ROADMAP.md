@@ -2,6 +2,10 @@
 
 ## Current engineering checkpoint
 
+- [x] Prepare optional manual-first guidance, protected recurring-area review, operator-mediated synthetic erasure and mixed read/write checks.
+- [x] Verify offline tracking and tensor serialization on disposable fixtures. Add independent-group calibration tests without fitting on reviewed data.
+- [ ] Obtain independent human review, resolve the Pillow release gate and complete [physical QA](docs/portfolio.md#physical-qa-handoff).
+
 - [x] Local citizen platform, private evidence and human duplicate review.
 - [x] Add manual photo covering, text print view, lexical ordering, protected grid groups and read-only road review aggregation.
 - [x] Rehearse disposable PostgreSQL restore, limited concurrency and container builds.

@@ -142,7 +142,7 @@ export function PhotoPicker({
             <img
               className="preview"
               src={photo.url}
-              alt="Selected issue preview"
+              alt={t('Selected photo')}
             />
             <p>{photo.file.name}</p>
             <button type="button" className="secondary" disabled={busy} onClick={() => {

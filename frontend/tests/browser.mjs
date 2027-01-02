@@ -71,6 +71,8 @@ try {
       ),
     )
     await snap('landing')
+    if (process.env.CIVIC_QA_DIR && [390,1440].includes(width))
+      await page.screenshot({path:process.env.CIVIC_QA_DIR+'/home-'+width+'.png'})
     await page.keyboard.press('Tab')
     assert.ok(
       await page
