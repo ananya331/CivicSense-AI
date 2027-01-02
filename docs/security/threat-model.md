@@ -24,3 +24,10 @@ Revisit after new data classes, permission changes, external integrations, incid
 ## M6B local boundary
 
 The browser now reaches FastAPI through the Vite authentication proxy. A hostile origin must fail the explicit origin and custom header checks. Session cookies are host scoped and shared across ports, so trust only local processes and never expose the host. PostgreSQL stores challenges as digests. The development mailbox and configuration under the local Windows profile are sensitive. A person with profile access could recover a synthetic account or access development storage. Use no real data. Restrict admin creation to the owner CLI. Test code replay, purpose mismatch, stale cookies, cross-role access and unauthorized registration on each identity change. The reviewer is never an API upstream.
+
+## M6C–E changes
+
+- Treat every local draft and camera selection as private. Review submitted test images for faces and plates before submitting. Cross-owner access to records, histories, follow-ups and original and subsequent photos must fail. Never cache API content or queue offline writes.
+- Staff have platform-wide access in this local single-city demo. Require a fresh TOTP at sign-in, recorded second-factor proof on admin sessions and a replay guard. A compromised Windows profile can expose the local seed, mailbox and database settings. No production trust is implied.
+- The threat boundary expands to clipboard, downloaded files, official sites and grid exports. Require user actions. Use noreferrer links, rasterized PDF output, fixed CSV fields, aggregate suppression and recorded export events. Repeat cell releases can leak changes. Review privacy budgets and jurisdiction restrictions before production.
+- Human linking must leave the underlying observations and ownership intact. No AI, reviewer database or external map provider consumes report data.

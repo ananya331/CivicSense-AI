@@ -2,7 +2,7 @@
 
 ## Proposed product work
 
-Product direction approved. M6B covers local identity only. Later features still require explicit approval. These checkpoints refine existing milestones without authorizing implementation. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.
+M6B approved. M6C through M6E authorized sequentially for local development. See the [local operator guide](docs/local-platform.md). Later work and public deployment remain gated. See the [product specification](PROJECT_SPEC.md#proposed-product-direction--awaiting-approval). Reuse FastAPI, PostgreSQL and React. Defer new services and specialized indexes until measurements justify them.
 
 | Proposed checkpoint | Dependency and deliverable | Evidence required before enabling |
 |---|---|---|
@@ -47,10 +47,11 @@ Each unchecked item requires separate approval. Testing, security review, learni
 - [x] M6A photo-first refinement — local photo validation and preview, manual category, description and location, with no network submission.
 - [x] M6B authorized after product review. Keep private review independent.
 - [x] M6B — [Local registration, verification, recovery, sessions and role views](docs/authentication.md). Dedicated PostgreSQL volume verified after restart.
-- [ ] Obtain explicit approval before M6C. Keep public registration blocked.
-- [ ] M6C — Citizen dashboard, guided submission, safe upload retry, historical maps and complaint tracking.
-- [ ] M6D — Administrator queue, full-dataset aggregates, status changes and audit history.
-- [ ] M6E — English, Hindi and Bengali UI, installable public shell, privacy and full-stack device QA.
+- [x] M6C–E approved for local implementation only. Public registration remains blocked.
+- [x] M6C — Private dashboard, atomic intake, retry keys, status history, follow-ups, PDF and official channel assistance.
+- [x] M6D — Local administrator MFA, search and review, reversible links, aggregate grid, trends CSV and audit.
+- [x] M6E — English, Hindi and Bengali controls, installation metadata and isolated offline help verified locally in Chrome.
+- [ ] Physical Android and iPhone QA, assistive technology, translation review and production security checks remain pending.
 
 ## Foundation
 

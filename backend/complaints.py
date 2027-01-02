@@ -2,7 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, HTTPException, Query, Request, Response
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, or_, select
 
 from backend.accounts import DB, Actor, Admin
 from backend.contracts import (
@@ -72,12 +72,25 @@ def listing(
     db: DB,
     limit: Limit = 20,
     offset: Offset = 0,
+    q: Annotated[str | None, Query(max_length=100, pattern=r"^[^\x00]+$")] = None,
     status: Status | None = None,
     category: Category | None = None,
     city: Annotated[str | None, Query(max_length=100, pattern=r"^[^\x00]+$")] = None,
     ward: Annotated[str | None, Query(max_length=32, pattern=r"^[^\x00]+$")] = None,
 ):
     query = owned(actor)
+    if q:
+        term = q.strip().lower().removeprefix("cs-")
+        query = query.where(
+            or_(
+                func.lower(Complaint.locality).contains(term, autoescape=True),
+                func.lower(Complaint.description).contains(term, autoescape=True),
+                cast(Complaint.id, String).contains(
+                    term.replace("-", ""), autoescape=True
+                ),
+                cast(Complaint.id, String).contains(term, autoescape=True),
+            )
+        )
     for column, value in [
         (Complaint.status, status),
         (Complaint.category, category),

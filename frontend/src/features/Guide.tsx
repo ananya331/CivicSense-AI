@@ -1,3 +1,4 @@
+import { useLocale } from '../app/locale'
 import { useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { X } from 'lucide-react'
@@ -26,6 +27,8 @@ export function GuidePage() {
 }
 
 function Guide() {
+  const { t } = useLocale()
+
   const { category } = useParams()
   const navigate = useNavigate()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -41,7 +44,7 @@ function Guide() {
   return (
     <dialog ref={dialog} aria-labelledby="guide-title" onCancel={close}>
       <div className="flex items-center justify-between">
-        <span className="eyebrow">Reporting guide</span>
+        <span className="eyebrow">{t('Reporting guide')}</span>
         <button
           type="button"
           className="square"
@@ -51,12 +54,11 @@ function Guide() {
           <X />
         </button>
       </div>
-      <h2 id="guide-title">Prepare a report</h2>
+      <h2 id="guide-title">{t('Prepare a report')}</h2>
       <p>
-        This preview helps you plan. You can’t submit a report here yet. Nothing
-        is saved.
+        Use this guide to plan. Sign in before preparing a report to submit.
       </p>
-      <label htmlFor="category">What did you notice?</label>
+      <label htmlFor="category">{t('What did you notice?')}</label>
       <select
         id="category"
         value={selection}
@@ -64,24 +66,25 @@ function Guide() {
           navigate('/guide/' + event.target.value, { replace: true })
         }
       >
-        <option value="">Choose a category</option>
+        <option value="">{t('Choose a category')}</option>
         {ids.map((id) => (
           <option key={id} value={id}>
-            {issues[id].name}
+            {t(issues[id].name)}
           </option>
         ))}
       </select>
       <p className="advice" aria-live="polite">
         {selection
-          ? issues[selection].hint
-          : 'Pick an issue to see what details to include.'}
+          ? t(issues[selection].hint)
+          : t('Pick an issue to see what details to include.')}
       </p>
       <p>
-        Note the locality and a public landmark. If it’s safe to take a photo,
-        keep faces, number plates and personal details out of frame.
+        {t(
+          'Note the locality and a public landmark. If it’s safe to take a photo, keep faces, number plates and personal details out of frame.',
+        )}
       </p>
       <button className="primary mt-6" onClick={close}>
-        Back to overview
+        {t('Back to overview')}
       </button>
     </dialog>
   )

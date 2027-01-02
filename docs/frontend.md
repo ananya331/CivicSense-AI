@@ -1,5 +1,7 @@
 # Citizen web app · Milestone 6A
 
+See the [current local application](local-platform.md) for authenticated reporting, review, language selection and offline behaviour. Earlier screenshots are historical.
+
 **Stage 6B update.** See the [account walkthrough, verification and captures](authentication.md). The public website notes below describe the earlier M6A baseline.
 
 **[Design review gallery](preview/README.md)** · Every public page in both themes at desktop and mobile widths.

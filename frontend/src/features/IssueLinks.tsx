@@ -1,3 +1,4 @@
+import { useLocale } from '../app/locale'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -46,6 +47,8 @@ export const clues: Record<IssueId, [string, string]> = {
   ],
 }
 export function IssueLinks({ directory = false }: { directory?: boolean }) {
+  const { t } = useLocale()
+
   return (
     <div className={directory ? 'directory' : 'categories'}>
       {ids.map((id) => {
@@ -54,8 +57,8 @@ export function IssueLinks({ directory = false }: { directory?: boolean }) {
           <Link key={id} to={'/categories/' + id}>
             <Icon />
             <span>
-              {issues[id].name}
-              {directory && <small>{clues[id][0]}</small>}
+              {t(issues[id].name)}
+              {directory && <small>{t(clues[id][0])}</small>}
             </span>
             <ArrowRight size={17} />
           </Link>

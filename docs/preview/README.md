@@ -28,3 +28,9 @@ Full-page Chrome captures at 1440 and 390 CSS pixels. The reporting dialog uses 
 | `404` | [View](missing-light-1440.jpg) | [View](missing-dark-1440.jpg) | [View](missing-light-390.jpg) | [View](missing-dark-390.jpg) |
 
 [Reproduce these captures](../frontend.md) · [DataMeet attribution and geographical limitations](../analysis/README.md). The Explore screenshots contain a DataMeet Trust, Pune chapter map adaptation licensed under [CC BY-SA 2.5 India](https://creativecommons.org/licenses/by-sa/2.5/in/).
+
+## M6C–E synthetic fixtures
+
+These test-only reports come from an isolated PostgreSQL run. Counts are not Kolkata civic statistics. The Bengali draft uses local test text.
+
+[Citizen dashboard at 390 px](citizen-fixture-390.png) · [Administrator dashboard at 1440 px](admin-fixture-1440.png) · [Bengali reporting at 390 px](report-bn-390.png)

@@ -1,5 +1,14 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+## Decision 007 · Citizen reports and independent administration
+
+The local modular monolith now implements the [citizen, review and PWA workflows](local-platform.md). The Vite allowlist covers auth, reports, complaints and admin. PostgreSQL migrations 0003 and 0004 add observations, review links, activity timestamps, MFA session proof and replay counters. Existing complaints, users and media remain intact. Keep 0003 and 0004 downgrades confined to disposable tests because they destroy new records.
+
+POST /reports carries a bounded JSON payload with optional base64 JPEG or PNG. Base64 costs about a third extra in transit. The server checks size, decodes and sanitizes before committing report, first event and image together. The browser reuses the same random UUID on retry. A per-owner row lock serializes writes. The local browser intake limits each user to 100 reports and 20 updates per case. The older API routes remain available for compatibility. Production needs one quota across all routes.
+
+GET and POST /complaints/{id}/observations separate citizen evidence from status history. Owner or admin reads require an authorized parent and observation. POST /admin/matches/{id} creates a reviewed directional link and /undo removes it. Source reports have at most one primary. Neither operation merges ownership. POST /admin/summary aggregates the entire platform independently from list pagination. CSV downloads record export audit events. Private assets use no-store and the worker caches only public reconnection guidance.
+
+
 ## Decision 006 · Browser identity
 
 [Stage 6B](authentication.md) supersedes the M5 bearer and M6A reserved identity routes below. React calls a same-origin development proxy. FastAPI owns verification, session rotation, CSRF checks and role decisions. PostgreSQL stores credential hashes and expiring digests. A local development mailbox is separate from both Git and the private reviewer. Only interim role views are enabled.

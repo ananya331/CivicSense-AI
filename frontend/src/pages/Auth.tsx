@@ -1,3 +1,4 @@
+import { useLocale } from '../app/locale'
 import { useContext, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, KeyRound, Mail, ShieldCheck } from 'lucide-react'
@@ -31,7 +32,9 @@ export function Component() {
 }
 
 function Form({ path }: { path: keyof typeof copy }) {
-  const [title, description] = copy[path]
+  const { t } = useLocale()
+
+  const [title, description] = copy[path].map(t) as [string, string]
   const login = path === '/login',
     verify = path === '/verify-email',
     reset = path === '/reset-password'
@@ -54,7 +57,7 @@ function Form({ path }: { path: keyof typeof copy }) {
     setError('')
     try {
       if (login) {
-        const result = await api.login({ email, password })
+        const result = await api.login({ email, password, otp: field('otp') })
         change(result)
         navigate(
           destination(
@@ -92,11 +95,12 @@ function Form({ path }: { path: keyof typeof copy }) {
           <div role="status">
             <p>
               {verify
-                ? 'Email verified. Your citizen account is ready.'
-                : 'Password changed. Previous sessions have ended.'}
+                ? t('Email verified. Your citizen account is ready.')
+                : t('Password changed. Previous sessions have ended.')}
             </p>
             <Link to="/login">
-              Continue to login <ArrowRight size={16} />
+              {t('Continue to login')}
+              <ArrowRight size={16} />
             </Link>
           </div>
         ) : (
@@ -105,7 +109,7 @@ function Form({ path }: { path: keyof typeof copy }) {
             <form onSubmit={submit} aria-busy={busy}>
               {verify && (
                 <label>
-                  Display name
+                  {t('Display name')}
                   <input
                     name="name"
                     autoComplete="name"
@@ -116,7 +120,7 @@ function Form({ path }: { path: keyof typeof copy }) {
               )}
               {verify || reset ? (
                 <label>
-                  One-time code
+                  {t('One-time code')}
                   <input
                     name="code"
                     autoComplete="one-time-code"
@@ -128,7 +132,7 @@ function Form({ path }: { path: keyof typeof copy }) {
                 </label>
               ) : (
                 <label>
-                  Email address
+                  {t('Email address')}
                   <input
                     name="email"
                     type="email"
@@ -147,7 +151,7 @@ function Form({ path }: { path: keyof typeof copy }) {
               {(login || verify || reset) && (
                 <div>
                   <label htmlFor="pass">
-                    {login ? 'Password' : 'New password'}
+                    {login ? t('Password') : t('New password')}
                   </label>
                   <div className="pass-field">
                     <input
@@ -162,50 +166,72 @@ function Form({ path }: { path: keyof typeof copy }) {
                     />
                     <button
                       type="button"
-                      aria-label={show ? 'Hide password' : 'Show password'}
+                      aria-label={
+                        show ? t('Hide password') : t('Show password')
+                      }
                       onClick={() => setShow(!show)}
                     >
-                      {show ? 'Hide' : 'Show'}
+                      {show ? t('Hide') : t('Show')}
                     </button>
                   </div>
                   <small id="pass-help">
-                    15–128 characters. Use a unique passphrase.
+                    {t('15–128 characters. Use a unique passphrase.')}
                   </small>
                 </div>
               )}
-              {error && <p role="alert">{error}</p>}
+              {login && (
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-3">
+                    {t('Administrator login')}
+                  </summary>
+                  <label>
+                    {t('Authenticator code')}
+                    <input
+                      name="otp"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                    />
+                  </label>
+                </details>
+              )}
+              {error && <p role="alert">{t(error)}</p>}
               <button className="account-submit" disabled={busy}>
                 {busy
-                  ? 'Please wait…'
+                  ? t('Please wait…')
                   : login
-                    ? 'Login'
+                    ? t('Login')
                     : verify
-                      ? 'Verify and create account'
+                      ? t('Verify and create account')
                       : reset
-                        ? 'Save new password'
+                        ? t('Save new password')
                         : path === '/register'
-                          ? 'Request verification code'
-                          : 'Request reset code'}{' '}
+                          ? t('Request verification code')
+                          : t('Request reset code')}{' '}
                 <ArrowRight size={18} />
               </button>
             </form>
             <div className="account-links">
               {login ? (
                 <>
-                  <Link to="/forgot-password">Forgot password?</Link>
-                  <Link to="/register">Register</Link>
+                  <Link to="/forgot-password">{t('Forgot password?')}</Link>
+                  <Link to="/register">{t('Register')}</Link>
                 </>
               ) : (
-                <Link to="/login">Back to login</Link>
+                <Link to="/login">{t('Back to login')}</Link>
               )}
-              {verify && <Link to="/register">Request a new code</Link>}
-              {reset && <Link to="/forgot-password">Request a new code</Link>}
+              {verify && <Link to="/register">{t('Request a new code')}</Link>}
+              {reset && (
+                <Link to="/forgot-password">{t('Request a new code')}</Link>
+              )}
             </div>
           </>
         )}
         <p className="account-note">
-          Local development only. Use synthetic @example.org accounts. No
-          external email is sent.
+          {t(
+            'Local development only. Use synthetic @example.org accounts. No external email is sent.',
+          )}
         </p>
       </section>
     </div>

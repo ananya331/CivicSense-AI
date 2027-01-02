@@ -1,3 +1,4 @@
+import { useLocale } from '../app/locale'
 import { Link } from 'react-router-dom'
 import { Camera, MapPin } from 'lucide-react'
 import city from '../assets/kolkata-1320.webp'
@@ -6,6 +7,8 @@ import { Metadata, Next } from '../components/Page'
 import { IssueLinks } from '../features/IssueLinks'
 
 export function Home({ guide = false }: { guide?: boolean }) {
+  const { t } = useLocale()
+
   return (
     <>
       {!guide && (
@@ -19,27 +22,30 @@ export function Home({ guide = false }: { guide?: boolean }) {
           <div>
             <p className="eyebrow flex items-center gap-2">
               <MapPin size={17} />
-              Kolkata, West Bengal
+              {t('Kolkata, West Bengal')}
             </p>
             <h1>
-              Start with <span className="block">a photo.</span>
+              {t('Start with')}
+              <span className="block">{t('a photo.')}</span>
             </h1>
             <p className="lead">
-              From potholes to blocked drains, show what you saw in Kolkata. Add
-              a photo if it’s safe, describe the problem and tell us where it
-              is.
+              {t(
+                'From potholes to blocked drains, show what you saw in Kolkata. Add a photo if it’s safe, describe the problem and tell us where it is.',
+              )}
             </p>
             <div className="actions flex flex-wrap items-center">
               <Link className="primary" to="/report">
-                <Camera size={19} /> Report an Issue
+                <Camera size={19} />
+                {t('Report an Issue')}
               </Link>
               <Link className="secondary" to="/guide">
-                Reporting guide
+                {t('Reporting guide')}
               </Link>
             </div>
             <p className="notice">
-              Draft on your device only. Submission and tracking are coming
-              later.
+              {t(
+                'Sign in to save reports and track updates. Municipal submission is separate.',
+              )}
             </p>
           </div>
           <img
@@ -54,8 +60,8 @@ export function Home({ guide = false }: { guide?: boolean }) {
       </section>
       <section className="wrap section">
         <div className="line">
-          <h2>What did you notice?</h2>
-          <Next to="/categories">View all categories</Next>
+          <h2>{t('What did you notice?')}</h2>
+          <Next to="/categories">{t('View all categories')}</Next>
         </div>
         <IssueLinks />
       </section>
@@ -63,16 +69,14 @@ export function Home({ guide = false }: { guide?: boolean }) {
         <div className="wrap strip">
           <ol className="journey">
             {[
-              'Photograph the problem',
-              'Describe and locate it',
-              'Submit the report',
-              'Track progress',
+              t('Photograph the problem'),
+              t('Describe and locate it'),
+              t('Submit the report'),
+              t('Track progress'),
             ].map((step, i) => (
-              <li key={step}>
-                <small>
-                  {i + 1} · {i < 2 ? 'Available now' : 'Coming later'}
-                </small>
-                {step}
+              <li key={t(step)}>
+                <small>{i + 1}</small>
+                {t(step)}
               </li>
             ))}
           </ol>

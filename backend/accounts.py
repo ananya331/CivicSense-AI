@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.contracts import Credentials, Profile, ProfileEdit, Registration, Token
 from backend.database import database
+from backend.factors import validate_factor
 from backend.models import Audit, Login, User, now
 
 router = APIRouter(tags=["Accounts"])
@@ -39,12 +40,25 @@ def denied() -> HTTPException:
     )
 
 
-def lookup(db: Session, raw: str):
-    return db.scalar(
-        select(User)
+def lookup(db: Session, raw: str, legacy=False):
+    instant = now()
+    pair = db.execute(
+        select(User, Login)
         .join(Login)
-        .where(Login.digest == digest(raw), Login.expires > now())
-    )
+        .where(
+            Login.digest == digest(raw),
+            Login.expires > instant,
+            Login.activity > instant - timedelta(minutes=30),
+        )
+    ).first()
+    if not pair:
+        return None
+    user, session = pair
+    if user.role == "admin" and not legacy and not session.second_factor:
+        return None
+    session.activity = instant
+    db.commit()
+    return user
 
 
 def current_user(request: Request, db: DB, bearer: Bearer) -> User:
@@ -55,7 +69,7 @@ def current_user(request: Request, db: DB, bearer: Bearer) -> User:
     )
     if not raw:
         raise denied()
-    user = lookup(db, raw)
+    user = lookup(db, raw, request.app.state.legacy)
     if user is None:
         raise denied()
     return user
@@ -97,10 +111,12 @@ def create_account(db: Session, body: Registration):
 
 @legacy.post("/auth/login", response_model=Token)
 def login(body: Credentials, db: DB):
-    return authenticate(body, db)[0]
+    return authenticate(body, db, legacy=True)[0]
 
 
-def authenticate(body: Credentials, db: Session, previous: str | None = None):
+def authenticate(
+    body: Credentials, db: Session, previous: str | None = None, *, legacy=False
+):
     user = db.scalar(
         select(User).where(User.email == str(body.email).lower()).with_for_update()
     )
@@ -113,6 +129,13 @@ def authenticate(body: Credentials, db: Session, previous: str | None = None):
         raise denied() from None
     if user is None:
         raise denied()
+    if user.role == "admin" and not legacy:
+        step = validate_factor(user.id, getattr(body, "otp", None))
+        if step is None or (user.last_factor is not None and step <= user.last_factor):
+            db.add(Audit(action="login_failed"))
+            db.commit()
+            raise denied()
+        user.last_factor = step
     if hasher.check_needs_rehash(user.password_hash):
         user.password_hash = hasher.hash(password)
     if previous:
@@ -120,7 +143,14 @@ def authenticate(body: Credentials, db: Session, previous: str | None = None):
     raw = secrets.token_urlsafe(32)
     expiry = now() + timedelta(hours=4)
     db.execute(delete(Login).where(Login.expires <= now()))
-    db.add(Login(user_id=user.id, digest=digest(raw), expires=expiry))
+    db.add(
+        Login(
+            user_id=user.id,
+            digest=digest(raw),
+            expires=expiry,
+            second_factor=user.role == "admin" and not legacy,
+        )
+    )
     db.add(Audit(action="login", actor_id=user.id))
     db.commit()
     return Token(access_token=raw, expires=expiry), user

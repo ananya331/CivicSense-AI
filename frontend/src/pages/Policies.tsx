@@ -1,12 +1,13 @@
+import { useLocale } from '../app/locale'
 import { Next, Page } from '../components/Page'
 const privacy = [
   [
     'What the site uses',
-    'Drafts stay in this tab. The site does not upload your photo, description or location. It does not request GPS access. Leaving the report page clears your draft. A camera app may save its own copy on your device.',
+    'Drafts stay in this tab until you submit. Submission stores descriptions, locations, photos and optional GPS in local PostgreSQL. Only submit test data. Owners and platform administrators can review it. Data persists until removed by the operator. Leaving the report page clears your draft. A camera app may save its own copy on your device.',
   ],
   [
     'On your device',
-    'The theme switch stores one appearance preference in local storage. Clear this site’s browser data to reset it. Category links can appear in your browser history. Never put personal details in a URL.',
+    'The theme switch stores appearance and language preferences in local storage. Clear this site’s browser data to reset it. Category links can appear in your browser history. Never put personal details in a URL.',
   ],
   [
     'External links',
@@ -36,26 +37,27 @@ const terms = [
   ],
 ]
 function Policy({ title, sections }: { title: string; sections: string[][] }) {
+  const { t } = useLocale()
   return (
     <Page
-      title={title}
+      title={t(title)}
       description={
         title +
         ' for the independent CivicSense AI public guide and its historical city information.'
       }
     >
       <article className="reading">
-        <p className="eyebrow">Public website</p>
-        <h1>{title}</h1>
+        <p className="eyebrow">{t('Public website')} </p>
+        <h1>{t(title)}</h1>
         {sections.map(([name, body], i) => (
-          <section key={name}>
+          <section key={t(name ?? '')}>
             <h2>
-              {i + 1}. {name}
+              {i + 1}. {t(name ?? '')}
             </h2>
-            <p>{body}</p>
+            <p>{t(body ?? '')}</p>
           </section>
         ))}
-        <Next to="/contact">Questions about this policy</Next>
+        <Next to="/contact">{t('Questions about this policy')} </Next>
       </article>
     </Page>
   )

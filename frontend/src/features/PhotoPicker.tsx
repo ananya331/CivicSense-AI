@@ -1,3 +1,4 @@
+import { useLocale } from '../app/locale'
 import { useState, useRef, useEffect, type ChangeEvent } from 'react'
 import {
   Camera,
@@ -13,7 +14,15 @@ interface Preview {
   file: File
   url: string
 }
-export function PhotoPicker() {
+export function PhotoPicker({
+  change,
+  pending,
+}: {
+  change?: (f: File | null) => void
+  pending?: (value: boolean) => void
+} = {}) {
+  const { t } = useLocale()
+
   const [photo, setPhoto] = useState<Preview | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -38,6 +47,8 @@ export function PhotoPicker() {
     sequence.current++
     if (photo) release(photo.url)
     setPhoto(null)
+    change?.(null)
+    pending?.(false)
     setError('')
     setBusy(false)
   }
@@ -46,6 +57,7 @@ export function PhotoPicker() {
     const id = ++sequence.current
     setError('')
     setBusy(true)
+    pending?.(true)
     let candidate = ''
     try {
       const file = files[0]
@@ -59,6 +71,7 @@ export function PhotoPicker() {
       if (sequence.current !== id) return
       if (photo) release(photo.url)
       setPhoto({ file, url: candidate })
+      change?.(file)
       candidate = ''
     } catch (reason) {
       if (sequence.current === id)
@@ -69,7 +82,10 @@ export function PhotoPicker() {
         )
     } finally {
       if (candidate) release(candidate)
-      if (sequence.current === id) setBusy(false)
+      if (sequence.current === id) {
+        setBusy(false)
+        pending?.(false)
+      }
     }
   }
   function picked(event: ChangeEvent<HTMLInputElement>) {
@@ -80,7 +96,9 @@ export function PhotoPicker() {
   return (
     <section aria-labelledby="photo-heading">
       <h2 id="photo-heading">
-        <span>01</span> Add a photo <small>Optional</small>
+        <span>01</span>
+        {t('Add a photo')}
+        <small>{t('Optional')}</small>
       </h2>
       <input
         hidden
@@ -124,58 +142,63 @@ export function PhotoPicker() {
         ) : (
           <>
             <ImagePlus size={42} strokeWidth={1.6} />
-            <strong>Choose a photo of the issue</strong>
+            <strong>{t('Choose a photo of the issue')}</strong>
             <p className="desktop-tip">
-              Drag and drop it here or browse your files.
+              {t('Drag and drop it here or browse your files.')}
             </p>
           </>
         )}
         <div className="picker-actions">
           <button
+            type="button"
             className={photo ? 'secondary' : 'primary'}
             onClick={() => gallery.current?.click()}
           >
             {photo ? (
               <>
-                <RefreshCw size={17} /> Replace
+                <RefreshCw size={17} />
+                {t('Replace')}
               </>
             ) : (
               <>
                 <Images size={18} />
-                <span className="desktop-tip">Browse files</span>
-                <span className="touch-tip">Gallery</span>
+                <span className="desktop-tip">{t('Browse files')}</span>
+                <span className="touch-tip">{t('Gallery')}</span>
               </>
             )}
           </button>
           <button
+            type="button"
             className="secondary camera"
             onClick={() => camera.current?.click()}
           >
-            <Camera size={18} /> Take photo
+            <Camera size={18} />
+            {t('Take photo')}
           </button>
           {photo && (
-            <button className="remove" onClick={remove}>
+            <button type="button" className="remove" onClick={remove}>
               <Trash2 size={17} />
-              Remove
+              {t('Remove')}
             </button>
           )}
         </div>
         <p className="limits">
-          One JPEG or PNG · Up to 4 MiB and 8 million pixels
+          {t('One JPEG or PNG · Up to 4 MiB and 8 million pixels')}
         </p>
       </div>
-      {busy && <div role="status">Checking photo…</div>}
+      {busy && <div role="status">{t('Checking photo…')}</div>}
       {error && (
         <div className="error" role="alert">
           <CircleAlert size={19} />
           <span>
-            {error} {photo ? 'Your previous photo is still selected.' : ''}
+            {t(error)} {photo ? 'Your previous photo is still selected.' : ''}
           </span>
         </div>
       )}
       <p className="tip">
-        Avoid faces, number plates and private details. You can continue without
-        a photo.
+        {t(
+          'Avoid faces, number plates and private details. You can continue without a photo.',
+        )}
       </p>
     </section>
   )

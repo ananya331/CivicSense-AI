@@ -1,5 +1,7 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+**Current local app · Stages 6C–6E.** [Start the citizen platform, enroll an administrator and verify the PWA](docs/local-platform.md). Use synthetic data only. Older milestone notes describe the earlier state. No public deployment or municipal integration.
+
 **Stage 6B · Local authentication.** Start the isolated PostgreSQL database, API and frontend with the [account guide](docs/authentication.md). Use synthetic accounts only. Public registration, real email and deployment remain blocked.
 
 An independent student project for Indian cities, starting with Kolkata, West Bengal. The planned mobile-friendly MVP supports multilingual reports, optional images, manual classification, tracking and reviewer analytics. Submission does not contact KMC or any government agency.

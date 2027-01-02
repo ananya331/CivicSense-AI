@@ -10,6 +10,7 @@ from sqlalchemy import (
     Index,
     String,
     UniqueConstraint,
+    null,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -28,6 +29,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(100))
     password_hash: Mapped[str]
+    last_factor: Mapped[int | None] = mapped_column(server_default=null())
     role: Mapped[str] = mapped_column(String(12), server_default="citizen")
     __table_args__ = (
         CheckConstraint("role IN ('citizen','admin')", name="valid_role"),
@@ -43,7 +45,17 @@ class Challenge(Base):
     __table_args__ = (UniqueConstraint("email", "purpose"),)
 
 
+class ReviewLink(Base):
+    __tablename__ = "review_links"
+    source: Mapped[UUID] = mapped_column(ForeignKey("complaints.id"), primary_key=True)
+    target: Mapped[UUID] = mapped_column(ForeignKey("complaints.id"))
+    reviewer: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    reason: Mapped[str] = mapped_column(String(300))
+
+
 class Login(Base):
+    activity: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    second_factor: Mapped[bool] = mapped_column(default=False)
     __tablename__ = "sessions"
     digest: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
@@ -120,3 +132,13 @@ class Audit(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now, index=True
     )
+
+
+class Observation(Base):
+    __tablename__ = "observations"
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    complaint_id: Mapped[UUID] = mapped_column(ForeignKey("complaints.id"), index=True)
+    note: Mapped[str] = mapped_column(String(1000))
+    reference: Mapped[str | None] = mapped_column(String(100))
+    jpeg: Mapped[bytes | None] = mapped_column(deferred=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

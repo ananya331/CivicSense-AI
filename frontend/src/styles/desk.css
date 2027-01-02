@@ -1,0 +1,130 @@
+.desk {
+  min-height: 65vh;
+  overflow-wrap: anywhere;
+}
+.desk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.desk label {
+  display: grid;
+  margin: 16px 0;
+  gap: 6px;
+}
+.desk .local {
+  display: block;
+}
+.desk section,
+.desk fieldset {
+  min-width: 0;
+}
+.desk .case-line {
+  display: grid;
+  gap: 8px;
+  padding: 22px 6px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+.case-line:hover {
+  background: var(--wash);
+}
+.case-line strong,
+.desk article strong,
+.case-line b {
+  text-transform: capitalize;
+  color: var(--accent);
+}
+.case-line small {
+  grid-column: 1/-1;
+}
+.desk input:not([hidden]),
+.desk textarea,
+.desk select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #778599;
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 10px;
+  min-width: 0;
+}
+.desk .case-grid {
+  display: grid;
+  gap: 32px;
+}
+.desk h2 {
+  margin-top: 26px;
+  text-transform: capitalize;
+}
+.desk article,
+.desk details,
+.desk figure {
+  padding: 16px;
+  background: var(--wash);
+  margin: 16px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.desk p {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.desk img {
+  max-height: 360px;
+  object-fit: contain;
+}
+.desk details a,
+.desk summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+@media (min-width: 800px) {
+  .case-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .case-line {
+    grid-template-columns: 1fr 2fr 1.5fr 1fr;
+  }
+}
+
+.geo-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-block: 16px;
+}
+.geo-grid span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.geo-grid .mapped {
+  background: #07685f;
+  color: white;
+}
+.desk-row label:has(.search-field) {
+  flex-basis: 220px;
+}
+.desk-row label {
+  min-width: 0;
+  flex: 1 1 150px;
+}
+
+.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-block:20px}
+.comparison article,.comparison figure{margin:0;min-width:0;padding:12px}
+.comparison img{width:100%;max-height:260px}
+.comparison article{display:flex;flex-direction:column}
+.comparison article img{order:-1;margin-bottom:8px}

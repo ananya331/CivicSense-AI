@@ -132,7 +132,7 @@ export async function checkRoutes(page, width, capture, output) {
     for (const id of ids) {
       await page.goto(origin + '/guide/' + id)
       await page.locator('dialog[open]').waitFor()
-      assert.equal(await page.locator('select').inputValue(), id)
+      assert.equal(await page.locator('#category').inputValue(), id)
     }
   }
 }
