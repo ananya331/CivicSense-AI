@@ -2,6 +2,8 @@
 
 ## Local checkpoint · 2027-01-02
 
+After adding narrative validation, Windows SQLite and PostgreSQL each passed 108 tests. The repeat readiness probe passed 60/60 with p95 56.2 ms. [Hosted verification of 4781765](https://github.com/ananya331/CivicSense-AI/actions/runs/53265553194) passed packaging and Windows tests, then correctly blocked on CVE-2026-137940. Do not waive the dependency check.
+
 Release remains blocked. Scope and limitations supersede older evidence below.
 
 - **R4/R5.** Synthetic Chrome tests verified an opaque cover on an exported JPEG and disabled submission during editing. The tool depends on human selection. Uncovered details, shared devices, printing, browser-generated headers, retention and deletion remain risks. Both trend and map groups require five distinct users. Time differencing and multiple accounts remain possible.
