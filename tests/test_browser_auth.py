@@ -391,6 +391,107 @@ def test_idle_and_password_list(browser, tmp_path, monkeypatch):
     )
 
 
+def test_guidance_is_optional(browser, caplog):
+    from backend.ai import Suggestion
+    from backend.contracts import Category
+
+    api, _, _, data = browser
+    path = "/reports/suggestion"
+    assert api.get(path).status_code == 401
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    assert api.get(path).json() == {"available": False}
+    draft = {"description": "Synthetic private narrative", "language": "bn"}
+    assert api.post(path, json=draft).json() is None
+    assert api.post(path, json=dict(draft, latitude=22)).status_code == 422
+
+    class SyntheticAdapter:
+        def suggest(self, description, language, jpeg):
+            if jpeg:
+                return Suggestion(
+                    "fixture", "Synthetic only", "Test only", Category.ROAD
+                )
+            raise RuntimeError(description)
+
+    api.app.state.adviser = SyntheticAdapter()
+    assert api.get(path).json() == {"available": True}
+    assert api.post(path, json=draft).json() is None
+    assert draft["description"] not in caplog.text
+    result = api.post(path, json=dict(draft, image=synthetic_photo("red"))).json()
+    assert result["category"] == "road_damage" and "score" not in result
+    assert api.get("/complaints").json()["total"] == 0
+    assert api.post("/reports", json=new_report()).json()["category"] == "pothole"
+
+
+def test_operator_erasure(browser):
+    from backend.erasure import erase
+    from backend.models import Audit, Change, Complaint, Observation, Photo, ReviewLink
+
+    api, owner, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    case = api.post(
+        "/reports", json=dict(new_report(), image=synthetic_photo("navy"))
+    ).json()["id"]
+    from uuid import UUID
+
+    key = UUID(case)
+    ref = uuid4()
+    api.post(
+        f"/complaints/{case}/observations",
+        json=dict(id=str(ref), note="Synthetic", image=synthetic_photo("red")),
+    ).raise_for_status()
+    with Session(owner) as db:
+        user = db.scalar(select(User).where(User.email == data["email"]))
+        other = User(
+            name="Other",
+            email=uuid4().hex + "@example.org",
+            password_hash=user.password_hash,
+            role="admin",
+        )
+        db.add(other)
+        db.flush()
+        second = Complaint(
+            owner_id=other.id,
+            region="West Bengal",
+            region_type="state",
+            city="Kolkata",
+            municipality="KMC",
+            **new_report()["report"],
+        )
+        db.add(second)
+        db.flush()
+        saved = second.id
+        db.add(
+            ReviewLink(source=saved, target=key, reviewer=other.id, reason="Fixture")
+        )
+        db.add(Audit(actor_id=other.id, complaint_id=saved, action="linked." + case))
+        db.commit()
+        with pytest.raises(ValueError):
+            erase(db, other.email, data["password"])
+        with pytest.raises(ValueError):
+            erase(db, data["email"], "incorrect")
+        assert erase(db, **data) == 1
+        db.rollback()
+        assert db.get(Photo, key) and db.get(Observation, ref)
+        assert erase(db, **data) == 1
+        db.commit()
+        assert db.get(Complaint, saved)
+        for model, identity in [
+            (Complaint, key),
+            (Photo, key),
+            (Observation, ref),
+            (ReviewLink, saved),
+        ]:
+            assert db.get(model, identity) is None
+        assert db.scalar(select(Change).where(Change.complaint_id == key)) is None
+        assert (
+            db.scalar(select(Audit.action).where(Audit.complaint_id == saved))
+            == "link_target_erased"
+        )
+    assert api.get("/me").status_code == 401
+
+
 def test_admin_map_threshold(browser, tmp_path, monkeypatch):
     import pyotp
 
@@ -439,3 +540,51 @@ def test_admin_map_threshold(browser, tmp_path, monkeypatch):
         for c in result["cells"]
     )
     assert all(t["count"] >= 5 for t in result["trends"])
+    with Session(owner) as db:
+        current = db.scalars(
+            select(Complaint)
+            .where(Complaint.locality == "Synthetic", Complaint.municipality == "KMC")
+            .order_by(Complaint.created_at.desc())
+            .limit(5)
+        ).all()
+        source, target = current[:2]
+        assert not result["recurring"]
+        for index, row in enumerate(current):
+            db.add(
+                Complaint(
+                    owner_id=row.owner_id,
+                    region=row.region,
+                    region_type=row.region_type,
+                    city=row.city,
+                    municipality=row.municipality,
+                    locality=row.locality,
+                    category=row.category,
+                    description="Earlier fixture",
+                    latitude=row.latitude,
+                    longitude=row.longitude,
+                    created_at=source.created_at - timedelta(days=40),
+                )
+            )
+            if index == 3:
+                db.commit()
+                assert not api.post("/admin/summary", json={}).json()["recurring"]
+        db.commit()
+        repeat = api.post("/admin/summary", json={}).json()["recurring"]
+        assert repeat == [dict(lat=22.5, lon=88.3, category="road_damage", months=2)]
+        endpoint = f"/admin/matches/{source.id}"
+        payload = dict(target=str(target.id), reason="Synthetic comparison")
+        for field, change in [
+            ("city", "Different"),
+            ("region", "Different"),
+            ("category", "other"),
+            ("locality", "Unrelated"),
+            ("created_at", source.created_at - timedelta(days=31)),
+        ]:
+            original = getattr(target, field)
+            setattr(target, field, change)
+            db.commit()
+            assert api.post(endpoint, json=payload).status_code == 422
+            setattr(target, field, original)
+        db.commit()
+        assert api.post(endpoint, json=payload).status_code == 204
+        assert not api.post("/admin/summary", json={}).json()["recurring"]

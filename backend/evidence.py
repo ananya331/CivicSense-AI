@@ -18,8 +18,7 @@ from backend.photos import MAX_UPLOAD, clean_photo
 router = APIRouter(tags=["Citizen evidence"])
 
 
-class Upload(Contract):
-    id: UUID
+class ImageInput(Contract):
     image: str | None = Field(default=None, max_length=5592440)
 
     def jpeg(self):
@@ -35,6 +34,10 @@ class Upload(Contract):
         if len(data) > MAX_UPLOAD:
             raise HTTPException(413, "Image too large")
         return clean_photo(data, header[5:-7])
+
+
+class Upload(ImageInput):
+    id: UUID
 
 
 class Submission(Upload):

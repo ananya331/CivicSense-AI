@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import accounts, browser, complaints, evidence, review
+from backend import accounts, advice, browser, complaints, evidence, review
 from backend.database import configured_engine
 from backend.models import Base
 from backend.photos import MAX_UPLOAD
@@ -47,6 +47,7 @@ def create_app(
     if legacy and engine is None:
         raise ValueError("Legacy lab requires injected fixture engine")
     app.state.limits = browser.AccountLimits()
+    app.state.adviser = None
     app.state.legacy = legacy
     app.state.deliver = deliver or browser.local_delivery
     app.state.engine = database
@@ -65,13 +66,10 @@ def create_app(
         if request.method in {"POST", "PATCH", "PUT"}:
             path = request.url.path.rstrip("/")
             photo = path.endswith("/photo")
-            limit = (
-                MAX_UPLOAD
-                if photo
-                else (
-                    5700000 if path.endswith(("/reports", "/observations")) else 32768
-                )
+            evidence_write = path.endswith(
+                ("/reports", "/observations", "/reports/suggestion")
             )
+            limit = MAX_UPLOAD if photo else (5700000 if evidence_write else 32768)
             mime = request.headers.get("content-type", "").split(";")[0]
             if path != "/auth/logout" and mime not in (
                 {"image/jpeg", "image/png"} if photo else {"application/json"}
@@ -81,7 +79,7 @@ def create_app(
             if not length.isdecimal() or len(length) > 10 or int(length) > limit:
                 return problem(413, "Request too large")
             if (path.startswith("/auth/") and path != "/auth/logout") or (
-                not legacy and (photo or path.endswith(("/reports", "/observations")))
+                not legacy and (photo or evidence_write)
             ):
                 hits = attempts.setdefault(
                     (
@@ -153,5 +151,7 @@ def create_app(
     app.include_router(accounts.router)
     app.include_router(complaints.router)
     app.include_router(complaints.legacy if legacy else evidence.router)
+    if not legacy:
+        app.include_router(advice.router)
     app.include_router(review.router)
     return app

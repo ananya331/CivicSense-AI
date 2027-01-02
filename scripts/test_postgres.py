@@ -1,6 +1,7 @@
 """Run integration tests against a fresh temporary PostgreSQL, never a user database."""
 
 import http.client
+import json
 import os
 import secrets
 import socket
@@ -35,6 +36,91 @@ def probe(address):
         return (time.perf_counter() - start) * 1000
     finally:
         connection.close()
+
+
+def mixed_probe(address, owner_url):
+    """One synthetic citizen across four tabs. No retries or response logging."""
+    from datetime import timedelta
+    from uuid import uuid4
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from backend.accounts import digest, hasher
+    from backend.models import Login, User, now
+
+    engine = create_engine(owner_url)
+    if engine.url.database != "civic_test" or engine.url.host != "127.0.0.1":
+        raise ValueError("Disposable loopback database required")
+    token = secrets.token_urlsafe(32)
+    with Session(engine) as db:
+        user = User(
+            name="Fixture",
+            email=uuid4().hex + "@example.org",
+            password_hash=hasher.hash(secrets.token_urlsafe(32)),
+        )
+        db.add(user)
+        db.flush()
+        db.add(
+            Login(
+                user_id=user.id,
+                digest=digest(token),
+                expires=now() + timedelta(minutes=5),
+            )
+        )
+        db.commit()
+    engine.dispose()
+    headers = {
+        "Origin": "http://127.0.0.1:4317",
+        "X-Civic-Request": "1",
+        "Content-Type": "application/json",
+        "Cookie": "civic_session=" + token,
+    }
+
+    def request(task):
+        method, path, payload = task
+        connection = http.client.HTTPConnection(*address, timeout=12)
+        start = time.perf_counter()
+        try:
+            connection.request(
+                method, path, json.dumps(payload) if payload else None, headers
+            )
+            response = connection.getresponse()
+            raw = response.read()
+            if response.status != 200:
+                raise RuntimeError(f"Mixed {method} failed with HTTP {response.status}")
+            return (time.perf_counter() - start) * 1000, json.loads(raw)
+        finally:
+            connection.close()
+
+    tasks = []
+    for _ in range(6):
+        payload = dict(
+            id=str(uuid4()),
+            report=dict(
+                category="other",
+                description="Synthetic load fixture",
+                locality="Fixture",
+            ),
+        )
+        tasks.extend(
+            [
+                ("POST", "/reports", payload),
+                ("GET", "/complaints", None),
+                ("GET", "/me", None),
+                ("GET", "/auth/session", None),
+                ("PATCH", "/me", dict(name="Fixture")),
+                ("GET", "/complaints?limit=5", None),
+            ]
+        )
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        times = sorted(result[0] for result in pool.map(request, tasks))
+    if request(("GET", "/complaints", None))[1]["total"] != 6:
+        raise RuntimeError("Unexpected persisted complaint count")
+    print(
+        f"Mixed 36/36, 24 reads, 12 writes, four clients, p95 {times[34]:.1f} ms",
+        flush=True,
+    )
 
 
 def restore_check(container):
@@ -155,6 +241,7 @@ def check_server(url: str, owner_url: str):
                             TEST_PYTHON=sys.executable,
                         ),
                     )
+            mixed_probe(sock.getsockname(), owner_url)
         finally:
             server.should_exit = True
             thread.join(timeout=10)

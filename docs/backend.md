@@ -97,6 +97,8 @@ Register with `name`, `email` and a unique password of 15–128 characters. Logi
 | POST /auth/register, /auth/login, /auth/logout | Create a citizen, issue or revoke a session |
 | GET and PATCH /me | Read the profile or edit the display name |
 | GET /categories | List supported manual categories |
+| GET /reports/suggestion | Authenticated citizen capability check. Disabled by default. |
+| POST /reports/suggestion | Explicit opt-in draft guidance using description, interface language and optional image. Returns a category, explanation, model version and limitations, or null when unsupported, uncertain or unavailable. Does not create a complaint. |
 | POST /complaints | M5 injected fixture only. The browser app creates reports through POST /reports with a stable submission UUID and optional photo. |
 | GET /complaints | Own reports, or all reports for an administrator. Filter by status, category, city and ward. Use limit 1–50 and offset 0–100000 |
 | GET /complaints/{case_id} and /complaints/{case_id}/history | Details and chronological changes visible to the owner or admin |
