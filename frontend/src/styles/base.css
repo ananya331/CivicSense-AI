@@ -440,3 +440,48 @@ dialog .advice {
     padding-inline: 9px;
   }
 }
+
+.language {
+  font-size: 14px;
+  min-height: 44px;
+  width: 90px;
+  background: #0f172a;
+  color: white;
+  border: 1px solid #778599;
+  border-radius: 6px;
+  padding: 4px;
+}
+@media (min-width: 960px) and (max-width: 1250px) {
+  .topbar {
+    width: 96%;
+    gap: 4px;
+  }
+  .topbar nav {
+    gap: 9px;
+  }
+  .topbar nav a,
+  .header-action,
+  .sign-out {
+    font-size: 0.79rem;
+  }
+  .topbar .brand {
+    font-size: 1rem;
+  }
+  .topbar .header-action {
+    padding-inline: 7px;
+  }
+  .language {
+    width: 76px;
+  }
+}
+@media (max-height: 600px) {
+  nav.opened {
+    max-height: 65vh;
+    overflow: auto;
+  }
+}
+:lang(hi) h1,
+:lang(bn) h1 {
+  letter-spacing: normal;
+  line-height: 1.35;
+}

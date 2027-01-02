@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useLocale } from '../app/locale'
+import { Account, request } from '../app/auth'
+import { readImage } from '../features/records'
+import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, useContext, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { LockKeyhole, MapPin } from 'lucide-react'
@@ -8,6 +12,9 @@ import { ids, isIssue, issues } from '../features/issues'
 import '../styles/report.css'
 
 export function Component() {
+  const { t } = useLocale()
+
+  const { session } = useContext(Account)
   const [params] = useSearchParams()
   const initial = params.get('category') ?? ''
   const [generation, setGeneration] = useState(0)
@@ -17,76 +24,220 @@ export function Component() {
     window.addEventListener('pagehide', clear)
     return () => window.removeEventListener('pagehide', clear)
   }, [])
+  if (session === undefined) return <p role="status">{t('Loading…')}</p>
+  return (
+    <Draft
+      key={(session?.user.id ?? 'public') + generation}
+      initial={initial}
+      citizen={session?.user.role === 'citizen'}
+      clear={() => setGeneration((v) => v + 1)}
+    />
+  )
+}
+
+function Draft({
+  initial,
+  citizen,
+  clear,
+}: {
+  initial: string
+  citizen: boolean
+  clear: () => void
+}) {
+  const { t } = useLocale()
+
+  const [id] = useState(() => crypto.randomUUID())
+  const [file, pick] = useState<File | null>(null)
+  const [checking, check] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [gps, locate] = useState<GeolocationCoordinates>()
+  const [waiting, wait] = useState(false)
+  const [message, notify] = useState('')
+  const navigate = useNavigate()
+  function position() {
+    if (gps) {
+      locate(undefined)
+      return
+    }
+    if (!navigator.geolocation)
+      return notify('GPS unavailable. Enter the address manually.')
+    wait(true)
+    notify('')
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        locate(p.coords)
+        wait(false)
+      },
+      () => {
+        wait(false)
+        notify(t('Location unavailable. Enter the address manually.'))
+      },
+      { timeout: 9000 },
+    )
+  }
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!citizen || busy || checking || waiting) return
+    setBusy(true)
+    notify('')
+    const fields = Object.fromEntries(new FormData(e.currentTarget))
+    const report = {
+      ...fields,
+      pin: fields.pin || null,
+      ward: fields.ward || null,
+      latitude: gps?.latitude,
+      longitude: gps?.longitude,
+    }
+    try {
+      await request('/reports', { id, report, image: await readImage(file) })
+      navigate('/dashboard?case=' + id, { replace: true })
+    } catch (error) {
+      notify((error as Error).message)
+      setBusy(false)
+    }
+  }
   return (
     <div className="wrap report">
       <Metadata
         title="Report an issue"
-        description="Choose an optional photo and prepare a description and location on your device. Submission is not available yet."
+        description="Choose an optional photo and prepare a description and location on your device. Sign in to save a private report."
       />
-      <p className="eyebrow">Kolkata, West Bengal</p>
-      <h1>Report an issue</h1>
+      <p className="eyebrow">{t('Kolkata, West Bengal')}</p>
+      <h1>{t('Report an issue')}</h1>
       <div className="local">
         <LockKeyhole size={18} />
         <p>
-          <b>On this device only.</b> Nothing is uploaded. Leaving this page
-          clears your draft, including when you log in or register. Submission and tracking aren’t available yet.
+          <b>{t('Private draft.')}</b>{' '}
+          {t(
+            'Leaving clears your draft, including when you log in or register.',
+          )}{' '}
+          {citizen ? (
+            t(
+              'Only Submit report sends this to CivicSense AI. No municipal submission.',
+            )
+          ) : (
+            <>
+              {t('Use a citizen account to submit.')}{' '}
+              <Link
+                className="inline-flex items-center min-h-11 underline"
+                to="/login"
+              >
+                {t('Login')}
+              </Link>
+            </>
+          )}
         </p>
       </div>
-      <div key={generation} className="workspace">
-        <PhotoPicker />
-        <section aria-labelledby="details-heading">
-          <h2 id="details-heading">
-            <span>02</span> Describe and locate
-          </h2>
-          <label htmlFor="issue">Issue category</label>
-          <select
-            id="issue"
-            defaultValue={isIssue(initial) ? initial : ''}
-            autoComplete="off"
-          >
-            <option value="">Choose a category</option>
-            {ids.map((id) => (
-              <option key={id} value={id}>
-                {issues[id].name}
-              </option>
-            ))}
-          </select>
-          <p className="tip">
-            Choose manually. AI suggestions aren’t available yet.
-          </p>
-          <label htmlFor="description">What did you notice?</label>
-          <textarea
-            id="description"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={3000}
-            rows={4}
-            placeholder="Describe the problem and how it affects people."
-          />
-          <label htmlFor="location">
-            <MapPin size={17} /> Location
-          </label>
-          <input
-            id="location"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={120}
-            placeholder="Street, locality or nearby landmark"
-          />
-          <p className="tip">
-            Enter the location by hand. GPS is unavailable in this preview.
-          </p>
-          <button
-            className="secondary clear"
-            onClick={() => {
-              if (confirm('Clear the photo and all draft details?'))
-                setGeneration((value) => value + 1)
-            }}
-          >
-            Clear draft
-          </button>
-        </section>
-      </div>
+      <form autoComplete="off" onSubmit={submit}>
+        <fieldset disabled={busy} className="workspace min-w-0">
+          <PhotoPicker change={pick} pending={check} />
+          <section aria-labelledby="details-heading">
+            <h2 id="details-heading">
+              <span>02</span>
+              {t('Describe and locate')}
+            </h2>
+            <label htmlFor="issue">{t('Issue category')}</label>
+            <select
+              id="issue"
+              name="category"
+              required
+              defaultValue={isIssue(initial) ? initial : ''}
+              autoComplete="off"
+            >
+              <option value="">{t('Choose a category')}</option>
+              {ids.map((id) => (
+                <option key={id} value={id}>
+                  {t(issues[id].name)}
+                </option>
+              ))}
+            </select>
+            <p className="tip">
+              {t('Choose manually. AI suggestions aren’t available yet.')}
+            </p>
+            <label htmlFor="description">{t('What did you notice?')}</label>
+            <textarea
+              id="description"
+              name="description"
+              required
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={3000}
+              rows={4}
+              placeholder={t('Describe the problem and how it affects people.')}
+            />
+            <label htmlFor="location">
+              <MapPin size={17} />
+              {t('Location')}
+            </label>
+            <input
+              id="location"
+              name="locality"
+              required
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={120}
+              placeholder={t('Street, locality or nearby landmark')}
+            />
+            {citizen && (
+              <>
+                <label htmlFor="pin">{t('PIN code (optional)')}</label>
+                <input
+                  id="pin"
+                  name="pin"
+                  inputMode="numeric"
+                  pattern="[1-9][0-9]{5}"
+                  maxLength={6}
+                />
+                <label htmlFor="ward">{t('Ward (optional)')}</label>
+                <select id="ward" name="ward">
+                  <option value="">{t('Unknown')}</option>
+                  {Array.from({ length: 144 }, (_, i) => (
+                    <option key={i}>{i + 1}</option>
+                  ))}
+                </select>
+                <p className="tip">
+                  {t('Self-reported ward. Historical boundaries omit 142–144.')}
+                </p>
+                <button
+                  type="button"
+                  className="secondary my-3"
+                  disabled={waiting}
+                  onClick={position}
+                >
+                  {gps
+                    ? t('Remove GPS')
+                    : waiting
+                      ? t('Locating…')
+                      : t('Use current location')}
+                </button>
+                {gps && (
+                  <p>
+                    GPS included · {gps.latitude.toFixed(5)},{' '}
+                    {gps.longitude.toFixed(5)}
+                  </p>
+                )}
+                {message && <p role="alert">{t(message)}</p>}
+                <button
+                  className="primary w-full"
+                  disabled={waiting || checking || busy}
+                >
+                  {busy ? t('Saving…') : t('Submit report')}
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="secondary clear"
+              onClick={() => {
+                if (confirm(t('Clear the photo and all draft details?')))
+                  clear()
+              }}
+            >
+              {t('Clear draft')}
+            </button>
+          </section>
+        </fieldset>
+      </form>
     </div>
   )
 }

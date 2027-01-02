@@ -11,3 +11,4 @@ argon2-cffi==25.1.0
 pillow==13.1.0
 tzdata==2026.6
 httpx2==2.18.4
+pyotp==2.9.0

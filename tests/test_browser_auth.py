@@ -131,7 +131,7 @@ def test_reset(browser):
     ).is_success
 
 
-def test_expirations_and_roles(browser):
+def test_expirations_and_roles(browser, monkeypatch, tmp_path):
     api, owner, inbox, data = browser
     email = data["email"]
     for request, endpoint, extra in [
@@ -165,9 +165,24 @@ def test_expirations_and_roles(browser):
         db.execute(update(User).where(User.email == email).values(role="admin"))
         db.commit()
     assert api.get("/me").status_code == 401
-    api.post("/auth/login", json=data).raise_for_status()
+    import pyotp
+
+    from backend.factors import factor_path
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    with Session(owner) as db:
+        path = factor_path(db.scalar(select(User.id).where(User.email == email)))
+    path.parent.mkdir(parents=True)
+    seed = pyotp.random_base32()
+    path.write_text(seed)
+    assert api.post("/auth/login", json=data).status_code == 401
+    credentials = dict(data, otp=pyotp.TOTP(seed).now())
+    api.post("/auth/login", json=credentials).raise_for_status()
+    assert api.post("/auth/login", json=credentials).status_code == 401
     assert api.get("/auth/admin").is_success
     assert api.get("/auth/citizen").status_code == 403
+    assert api.post("/reports", json=new_report()).status_code == 403
+    assert api.post("/complaints", json=new_report()["report"]).status_code == 405
 
 
 @pytest.mark.parametrize("path", ["login", "register", "forgot"])
@@ -201,3 +216,226 @@ def test_loopback_cookie(browser):
     assert (
         response.is_success and "secure" not in response.headers["set-cookie"].lower()
     )
+
+
+def new_report():
+    return dict(
+        id=str(uuid4()),
+        report=dict(
+            category="pothole",
+            description="Synthetic report",
+            locality="Test",
+            ward="144",
+            pin="700001",
+        ),
+    )
+
+
+def synthetic_photo(color):
+    from base64 import b64encode
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (12, 12), color).save(buf, format="PNG")
+    return "data:image/png;base64," + b64encode(buf.getvalue()).decode()
+
+
+def test_browser_write_policy(browser):
+    from backend.models import Complaint
+
+    api, owner, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    paths = api.get("/openapi.json").json()["paths"]
+    assert "post" not in paths["/complaints"]
+    assert "post" not in paths["/complaints/{case_id}/photo"]
+    body = new_report()
+    api.post("/reports", json=body).raise_for_status()
+    path = "/complaints/" + body["id"]
+    assert (
+        api.post(
+            path + "/photo", content=b"fixture", headers={"Content-Type": "image/jpeg"}
+        ).status_code
+        == 405
+    )
+    with Session(owner) as db:
+        key = db.scalar(select(User.id).where(User.email == data["email"]))
+        db.add_all(
+            Complaint(
+                owner_id=key,
+                region="West Bengal",
+                region_type="state",
+                city="Kolkata",
+                municipality="Kolkata Municipal Corporation",
+                **body["report"],
+            )
+            for _ in range(99)
+        )
+        db.commit()
+    assert api.post("/reports", json=body).status_code == 200
+    assert api.post("/reports", json=new_report()).status_code == 409
+    assert api.post("/complaints", json=body["report"]).status_code == 405
+    assert api.get("/complaints").json()["total"] == 100
+
+
+def test_browser_report_budget(browser):
+    api, _, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    body = new_report()
+    for _ in range(12):
+        assert api.post("/reports", json=body).status_code == 200
+    assert api.post("/reports", json=new_report()).status_code == 429
+    assert api.get("/complaints").json()["total"] == 1
+
+
+@pytest.mark.parametrize("with_photo", [False, True])
+def test_evidence_retry_identity(browser, with_photo):
+    api, _, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    image = synthetic_photo("navy") if with_photo else None
+    body = dict(new_report(), image=image)
+    case = "/complaints/" + body["id"]
+    update = dict(id=str(uuid4()), note="Synthetic", image=image)
+    for endpoint, payload, photo, success in [
+        ("/reports", body, case + "/photo", 200),
+        (
+            case + "/observations",
+            update,
+            case + "/observations/" + update["id"] + "/photo",
+            204,
+        ),
+    ]:
+        assert api.post(endpoint, json=payload).status_code == success
+        original = api.get(photo)
+        assert original.status_code == (200 if with_photo else 404)
+        assert api.post(endpoint, json=payload).status_code == success
+        for replacement in (
+            [None, synthetic_photo("red")] if with_photo else [synthetic_photo("red")]
+        ):
+            assert (
+                api.post(endpoint, json=dict(payload, image=replacement)).status_code
+                == 409
+            )
+        assert api.get(photo).content == original.content
+    assert len(api.get(case + "/history").json()) == 1
+    assert len(api.get(case + "/observations").json()["observations"]) == 1
+
+
+def test_citizen_evidence(browser):
+    api, _, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    image = synthetic_photo("navy")
+    body = new_report()
+    path = "/complaints/" + body["id"]
+    assert (
+        api.post(
+            "/reports", json=dict(body, image="data:image/png;base64,AA==")
+        ).status_code
+        == 422
+    )
+    assert api.get(path).status_code == 404
+    for _ in range(2):
+        assert api.post("/reports", json=dict(body, image=image)).status_code == 200
+    assert api.get("/complaints").json()["total"] == 1
+    assert api.get(path + "/photo").headers["content-type"] == "image/jpeg"
+    assert api.post("/reports", json=dict(body, id=str(uuid4()))).is_success
+    update = dict(
+        id=str(uuid4()), note="Still present", reference="Test only", image=image
+    )
+    for _ in range(2):
+        assert api.post(path + "/observations", json=update).status_code == 204
+    assert len(api.get(path + "/observations").json()["observations"]) == 1
+    after = path + "/observations/" + update["id"] + "/photo"
+    assert api.get(after).is_success
+    data["email"] = uuid4().hex + "@example.org"
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    for suffix in [
+        path,
+        path + "/history",
+        path + "/photo",
+        path + "/observations",
+        after,
+    ]:
+        assert api.get(suffix).status_code == 404
+
+
+def test_idle_and_password_list(browser, tmp_path, monkeypatch):
+    from backend.factors import directory
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    api, owner, _, data = browser
+    signup(browser)
+    api.post("/auth/login", json=data).raise_for_status()
+    with Session(owner) as db:
+        db.execute(
+            update(Login)
+            .where(Login.digest == digest(api.cookies["civic_session"]))
+            .values(activity=now() - timedelta(minutes=31))
+        )
+        db.commit()
+    assert api.get("/me").status_code == 401
+    directory().mkdir(exist_ok=True)
+    (directory() / "blocked.sha256").write_text(digest(data["password"]))
+    assert (
+        api.post(
+            "/auth/reset",
+            json=dict(code=uuid4().hex + "1" * 11, password=data["password"]),
+        ).status_code
+        == 422
+    )
+
+
+def test_admin_map_threshold(browser, tmp_path, monkeypatch):
+    import pyotp
+
+    from backend.factors import factor_path
+    from backend.models import Complaint
+
+    api, owner, _, data = browser
+    signup(browser)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    with Session(owner) as db:
+        admin = db.scalar(select(User).where(User.email == data["email"]))
+        admin.role = "admin"
+        seed = pyotp.random_base32()
+        path = factor_path(admin.id)
+        path.parent.mkdir(parents=True)
+        path.write_text(seed)
+        for _ in range(5):
+            person = User(
+                name="Fixture",
+                email=uuid4().hex + "@example.org",
+                password_hash=admin.password_hash,
+            )
+            db.add(person)
+            db.flush()
+            db.add(
+                Complaint(
+                    owner_id=person.id,
+                    category="road_damage",
+                    description="Synthetic",
+                    locality="Synthetic",
+                    region="West Bengal",
+                    region_type="state",
+                    city="Kolkata",
+                    municipality="KMC",
+                    latitude=22.513,
+                    longitude=88.317,
+                )
+            )
+        db.commit()
+    api.post(
+        "/auth/login", json=dict(data, otp=pyotp.TOTP(seed).now())
+    ).raise_for_status()
+    result = api.post("/admin/summary", json={}).json()
+    assert any(
+        c["lat"] == 22.5 and c["lon"] == 88.3 and c["count"] >= 5
+        for c in result["cells"]
+    )
+    assert all(t["count"] >= 5 for t in result["trends"])

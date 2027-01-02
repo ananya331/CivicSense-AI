@@ -97,12 +97,14 @@ Register with `name`, `email` and a unique password of 15–128 characters. Logi
 | POST /auth/register, /auth/login, /auth/logout | Create a citizen, issue or revoke a session |
 | GET and PATCH /me | Read the profile or edit the display name |
 | GET /categories | List supported manual categories |
-| POST /complaints | Create a report and its initial history entry |
+| POST /complaints | M5 injected fixture only. The browser app creates reports through POST /reports with a stable submission UUID and optional photo. |
 | GET /complaints | Own reports, or all reports for an administrator. Filter by status, category, city and ward. Use limit 1–50 and offset 0–100000 |
 | GET /complaints/{case_id} and /complaints/{case_id}/history | Details and chronological changes visible to the owner or admin |
 | PATCH /complaints/{case_id}/status | Admin changes status with an optional public note. Rejection requires a note |
-| POST and GET /complaints/{case_id}/photo | Owner uploads raw JPEG or PNG bytes while submitted. Owner or admin retrieves JPEG |
+| GET /complaints/{case_id}/photo | Owner or admin retrieves JPEG. Standalone POST is confined to the M5 fixture. |
 | GET /admin/audit | Admin-only events with limit and offset |
+
+For browser reports and follow-ups, retry the original identifier only with the same fields and evidence. The server compares sanitized JPEG bytes, including absence. Metadata removed during processing does not distinguish requests. A different encoder version may produce a conservative conflict. On HTTP 409 inspect the saved record before starting a new submission. No original image or extra digest is retained.
 
 Minimal synthetic example for the disposable learning workflow, never a real municipal report.
 

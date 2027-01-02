@@ -107,7 +107,7 @@ try {
     await checkDraft(page, width, snap)
     await page.locator('main .actions a[href="/guide"]').click()
     await page.locator('dialog[open]').waitFor()
-    await page.locator('select').selectOption('pothole')
+    await page.locator('#category').selectOption('pothole')
     await page.getByText(/Stay out of traffic/).waitFor()
     await fit()
     await snap('guide')
@@ -117,7 +117,7 @@ try {
       await page.locator('.categories a').nth(i).click()
       await page.locator('.detail a[href^="/guide/"]').click()
       await page.locator('dialog[open]').waitFor()
-      assert.ok(await page.locator('select').inputValue())
+      assert.ok(await page.locator('#category').inputValue())
       await button('Back to overview').click()
     }
     await button('Use dark theme').click()

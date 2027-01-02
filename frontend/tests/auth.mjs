@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -144,9 +145,128 @@ try {
   await field('password').fill(fresh)
   await submit()
   await page.getByText('Citizen account', { exact: true }).waitFor()
+  if (process.argv.includes('--citizen')) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.context().grantPermissions(['geolocation'])
+    await page.context().setGeolocation({ latitude: 22.56, longitude: 88.35 })
+    await page.locator('main a[href="/report"]').click()
+    const fillReport = async () => {
+      await page.locator('#issue').selectOption('pothole')
+      await page.locator('#description').fill('Synthetic test only')
+      await page.locator('#location').fill('Test locality')
+      await page.locator('#ward').selectOption('144')
+      await page.locator('#pin').fill('700001')
+    }
+    await fillReport()
+    await page.getByText('Use current location').click()
+    await page.getByText('Remove GPS').waitFor()
+    await page
+      .locator('input[capture]')
+      .setInputFiles('../docs/vision/fixture-phone.png')
+    await page.locator('.preview').waitFor()
+    await page.getByText('Submit report', { exact: true }).click()
+    await page.locator('figure img').waitFor()
+    await page.locator('summary').click()
+    const pdf = page.waitForEvent('download')
+    await page.locator('details textarea').fill('Synthetic বাংলা हिन्दी test')
+    await page.getByText('Download PDF').click()
+    const content = await readFile(await (await pdf).path())
+    assert.equal(content.subarray(0, 4).toString(), '%PDF')
+    await page.locator('[name=note]').fill('Test observation')
+    await field('reference').fill('Synthetic only')
+    await page
+      .locator('input[type=file]')
+      .first()
+      .setInputFiles('../docs/vision/fixture-phone.png')
+    await page.locator('.preview').waitFor()
+    await page.getByText('Save follow-up').click()
+    await page.locator('article img').waitFor()
+    await page.reload()
+    await page.locator('article img').waitFor()
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
+    await visit('/report')
+    await fillReport()
+    await page.context().clearPermissions()
+    await page.context().grantPermissions([],{origin:root})
+    assert.equal(await page.evaluate(async ()=>(await navigator.permissions.query({name:'geolocation'})).state),'denied')
+    await page.getByText('Use current location').click()
+    await page.getByText(/Location unavailable/).waitFor()
+    await page.getByText('Submit report', { exact: true }).click()
+    await page.getByText('Platform timeline').waitFor()
+    await page.getByText('Back to list').click()
+    await page.getByText('2 reports').waitFor()
+    for(const width of [320,375,390,430,768,1024,1440,390]){
+      await page.setViewportSize({width,height:844})
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'citizen '+width)
+    }
+    if (process.env.CIVIC_PREVIEWS) await page.screenshot({
+      path: '../docs/preview/citizen-fixture-390.png',
+      fullPage: true,
+    })
+    console.log(
+      'Citizen upload, PDF, follow-up, private refresh and text-only report passed',
+    )
+  }
+  assert.deepEqual(
+    await page.evaluate(async () => {
+      const urls = []
+      for (const name of await caches.keys())
+        for (const r of await (await caches.open(name)).keys()) urls.push(r.url)
+      return urls
+    }),
+    [root + '/offline.html'],
+  )
   await page.context().clearCookies()
   await page.reload()
   await page.waitForURL('**/login?next=/dashboard')
+  if (process.argv.includes('--citizen')) {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await visit('/login')
+    await field('email').fill(process.env.TEST_LOGIN)
+    await field('password').fill(process.env.TEST_PASS)
+    await page.locator('main summary').click()
+    const otp = execFileSync(
+      process.env.TEST_PYTHON,
+      [
+        '-c',
+        'import pyotp,time,os;time.sleep(4) if time.time()%30>26 else None;print(pyotp.TOTP(os.environ["TEST_SEED"]).now())',
+      ],
+      { encoding: 'utf8' },
+    ).trim()
+    await field('otp').fill(otp)
+    await submit()
+    await page.waitForURL(root + '/admin')
+    await page.getByText('2 reports', { exact: true }).waitFor()
+    await page.getByText('Analytics & area map').click()
+    if (process.env.CIVIC_PREVIEWS) await page.screenshot({ path: '../docs/preview/admin-fixture-1440.png' })
+    for(const width of [320,375,390,430,768,1024,1440]){
+      await page.setViewportSize({width,height:900})
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'administrator '+width)
+    }
+    const csv = page.waitForEvent('download')
+    await page.getByText('Download trends CSV').click()
+    assert.match(await readFile(await (await csv).path(), 'utf8'), /Month/)
+    await page.getByText('Audit history').click()
+    await page.locator('details article').first().waitFor()
+    await page.locator('[name=q]').fill('Test locality')
+    await page.getByText('Apply filters').click()
+    await page.locator('.case-line').first().click()
+    await page.locator('[name=reason]').fill('Synthetic comparison')
+    page.once('dialog', (d) => d.accept())
+    await page.getByText('Confirm link').click()
+    await page.getByText('Undo link').waitFor()
+    await page.getByText('Undo link').click()
+    await page.getByText('Confirm link').waitFor()
+    await page.getByText('Update status').click()
+    await page.locator('article strong', { hasText: 'in review' }).waitFor()
+    console.log(
+      'Admin MFA, analytics export, audit, search, reversible duplicate review and status passed',
+    )
+  }
   assert.deepEqual(errors, [])
   console.log(
     'Real account, verification, recovery, safe return, denial, refresh and logout passed',

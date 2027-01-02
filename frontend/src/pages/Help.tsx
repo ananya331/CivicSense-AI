@@ -1,10 +1,11 @@
+import { useLocale } from '../app/locale'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Page, Next } from '../components/Page'
 const faq = [
   [
     'Can I submit a report today?',
-    'You can prepare a draft and preview a photo on this device. Login, submission and tracking are unavailable here.',
+    'You can prepare a draft and preview a photo on this device. Log in first to submit and track reports on this independent platform.',
   ],
   [
     'Which category should I choose?',
@@ -16,7 +17,7 @@ const faq = [
   ],
   [
     'Is a photo or GPS required?',
-    'No. Prepare a written description with a locality and public landmark. If a camera is available, you can take a photo or choose one from your gallery. Location is entered by hand.',
+    'No. Prepare a written description with a locality and public landmark. If a camera is available, you can take a photo or choose one from your gallery. Enter the address manually and optionally share GPS.',
   ],
   [
     'Why is my ward missing?',
@@ -32,10 +33,14 @@ const faq = [
   ],
 ]
 export function Component() {
+  const { t } = useLocale()
+
   const [query, setQuery] = useState('')
-  const matches = faq.filter((pair) =>
-    pair.join(' ').toLowerCase().includes(query.toLowerCase().trim()),
-  )
+  const matches = faq
+    .map((pair) => pair.map(t))
+    .filter((pair) =>
+      pair.join(' ').toLowerCase().includes(query.toLowerCase().trim()),
+    )
   return (
     <Page
       title="Help centre"
@@ -43,9 +48,9 @@ export function Component() {
     >
       <div className="split">
         <div>
-          <p className="eyebrow">Support</p>
-          <h1>Help centre</h1>
-          <label htmlFor="search">Search questions and answers</label>
+          <p className="eyebrow">{t('Support')}</p>
+          <h1>{t('Help centre')}</h1>
+          <label htmlFor="search">{t('Search questions and answers')}</label>
           <input
             id="search"
             type="search"
@@ -53,7 +58,7 @@ export function Component() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Try “ward” or “photo”"
           />
-          <Next to="/contact">Contact the project</Next>
+          <Next to="/contact">{t('Contact the project')} </Next>
         </div>
         <div>
           <p role="status">
@@ -66,7 +71,7 @@ export function Component() {
           </p>
           {matches.length === 0 && (
             <button className="secondary" onClick={() => setQuery('')}>
-              Clear search
+              {t('Clear search')}
             </button>
           )}
           {matches.map(([q, a]) => (

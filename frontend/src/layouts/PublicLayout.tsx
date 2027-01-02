@@ -1,3 +1,4 @@
+import { useLocale } from '../app/locale'
 import { Account, useSession } from '../app/auth'
 import { useLayoutEffect, useRef } from 'react'
 import {
@@ -12,6 +13,8 @@ import { mainLinks, policyLinks, supportLinks } from '../app/navigation'
 import { useAppearance } from '../hooks/useAppearance'
 
 export function PublicLayout() {
+  const { t } = useLocale()
+
   const account = useSession()
   const appearance = useAppearance()
   const { pathname } = useLocation()
@@ -27,7 +30,7 @@ export function PublicLayout() {
     <Account.Provider value={account}>
       <div className={appearance.dark ? 'site dark' : 'site'}>
         <a href="#main" className="skip">
-          Skip to content
+          {t('Skip to content')}
         </a>
         <Header key={pathname} {...appearance} />
         {pending && (
@@ -43,31 +46,31 @@ export function PublicLayout() {
             <div>
               <Brand />
               <p>
-                Independent civic reporting for India.
+                {t('Independent civic reporting for India.')}
                 <br />
-                No automatic government submission.
+                {t('No automatic government submission.')}
               </p>
             </div>
             {(
               [
-                ['Discover', mainLinks.slice(0, 3)],
+                [t('Discover'), mainLinks.slice(0, 3)],
                 [
-                  'Reporting',
+                  t('Reporting'),
                   [
                     mainLinks[3],
-                    ['/categories', 'Issue categories'],
-                    ['/guide', 'Reporting guide'],
-                    ['/report', 'Report an Issue'],
+                    ['/categories', t('Issue categories')],
+                    ['/guide', t('Reporting guide')],
+                    ['/report', t('Report an Issue')],
                   ],
                 ],
-                ['Support', [...supportLinks, ...policyLinks]],
+                [t('Support'), [...supportLinks, ...policyLinks]],
               ] as const
             ).map(([label, links]) => (
-              <section key={label}>
-                <h2>{label}</h2>
+              <section key={t(label)}>
+                <h2>{t(label)}</h2>
                 {links.map(([path, name]) => (
                   <NavLink end={path !== '/categories'} key={path} to={path}>
-                    {name}
+                    {t(name)}
                   </NavLink>
                 ))}
               </section>

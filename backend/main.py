@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import accounts, browser, complaints
+from backend import accounts, browser, complaints, evidence, review
 from backend.database import configured_engine
 from backend.models import Base
 from backend.photos import MAX_UPLOAD
@@ -65,7 +65,13 @@ def create_app(
         if request.method in {"POST", "PATCH", "PUT"}:
             path = request.url.path.rstrip("/")
             photo = path.endswith("/photo")
-            limit = MAX_UPLOAD if photo else 32768
+            limit = (
+                MAX_UPLOAD
+                if photo
+                else (
+                    5700000 if path.endswith(("/reports", "/observations")) else 32768
+                )
+            )
             mime = request.headers.get("content-type", "").split(";")[0]
             if path != "/auth/logout" and mime not in (
                 {"image/jpeg", "image/png"} if photo else {"application/json"}
@@ -74,9 +80,15 @@ def create_app(
             length = request.headers.get("content-length", "0")
             if not length.isdecimal() or len(length) > 10 or int(length) > limit:
                 return problem(413, "Request too large")
-            if path.startswith("/auth/") and path != "/auth/logout":
+            if (path.startswith("/auth/") and path != "/auth/logout") or (
+                not legacy and (photo or path.endswith(("/reports", "/observations")))
+            ):
                 hits = attempts.setdefault(
-                    request.client.host if request.client else "local", deque()
+                    (
+                        path.startswith("/auth/"),
+                        request.client.host if request.client else "local",
+                    ),
+                    deque(),
                 )
                 now = monotonic()
                 while hits and hits[0] < now - 60:
@@ -94,6 +106,8 @@ def create_app(
                 data.extend(chunk)
             request._body = bytes(data)
         response = await call_next(request)
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -116,6 +130,13 @@ def create_app(
 
     @app.exception_handler(SQLAlchemyError)
     async def unavailable(request, exc):
+        import logging
+
+        logging.getLogger("uvicorn.error").warning(
+            "Storage unavailable: %s SQLSTATE %s",
+            type(exc).__name__,
+            getattr(getattr(exc, "orig", None), "sqlstate", None),
+        )
         return problem(503, "Database unavailable or schema out of date")
 
     @app.get("/health/live", tags=["Health"])
@@ -131,4 +152,6 @@ def create_app(
     app.include_router(accounts.legacy if legacy else browser.router)
     app.include_router(accounts.router)
     app.include_router(complaints.router)
+    app.include_router(complaints.legacy if legacy else evidence.router)
+    app.include_router(review.router)
     return app

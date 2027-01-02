@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Account, api, ApiError, type Role } from '../app/auth'
+import { Desk } from '../features/Desk'
 import { Page } from '../components/Page'
 
 export function Component() {
@@ -35,19 +36,12 @@ function Access({ role }: { role: Role }) {
       active = false
     }
   }, [role])
-  return (
+  return state === null ? (
+    <Desk admin={role === 'admin'} />
+  ) : (
     <Page title="Account" description="Private account access">
-      <h1>
-        {state === null
-          ? role === 'admin'
-            ? 'Administrator account'
-            : 'Citizen account'
-          : 'Account access'}
-      </h1>
-      <p role="status">
-        {state ??
-          'Interim development workspace. Dashboard features are not available yet.'}
-      </p>
+      <h1>{'Account access'}</h1>
+      <p role="status">{state}</p>
       <Link className="inline-flex min-h-11 items-center underline" to="/">
         Back home
       </Link>

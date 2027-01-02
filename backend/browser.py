@@ -25,6 +25,7 @@ from backend.accounts import (
     revoke,
 )
 from backend.contracts import Contract, Credentials, Name, Profile, Registration
+from backend.factors import blocked
 from backend.models import Audit, Challenge, Login, User, now
 
 router = APIRouter(tags=["Browser accounts"])
@@ -97,7 +98,8 @@ class Redeem(Contract):
     def strong(cls, v):
         raw = v.get_secret_value().strip().lower()
         if (
-            len(raw) < 15
+            blocked(v.get_secret_value())
+            or len(raw) < 15
             or len(set(raw)) < 5
             or raw
             in {"password123456789", "123456789012345", "correct horse battery staple"}
@@ -108,6 +110,10 @@ class Redeem(Contract):
 
 class Verify(Redeem):
     name: Name
+
+
+class SignIn(Credentials):
+    otp: SecretStr | None = Field(default=None, max_length=6)
 
 
 class Identity(Contract):
@@ -197,7 +203,7 @@ def reset(body: Redeem, db: DB):
 
 
 @router.post("/auth/login", response_model=Identity)
-def login(body: Credentials, request: Request, response: Response, db: DB):
+def login(body: SignIn, request: Request, response: Response, db: DB):
     request.app.state.limits.check(str(body.email), "login")
     token, user = authenticate(body, db, request.cookies.get(COOKIE))
     response.set_cookie(

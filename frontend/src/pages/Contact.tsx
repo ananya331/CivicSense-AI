@@ -1,7 +1,9 @@
+import { useLocale } from '../app/locale'
 import { ArrowUpRight } from 'lucide-react'
 import { repository } from '../app/navigation'
 import { Next, Page } from '../components/Page'
 export function Component() {
+  const { t } = useLocale()
   return (
     <Page
       title="Contact"
@@ -9,33 +11,34 @@ export function Component() {
     >
       <div className="split">
         <div>
-          <p className="eyebrow">Contact</p>
-          <h1>Talk to the project team</h1>
+          <p className="eyebrow">{t('Contact')} </p>
+          <h1>{t('Talk to the project team')} </h1>
           <p className="lead">
-            Found an accessibility issue, an unclear instruction or a broken
-            page?
+            {t(
+              'Found an accessibility issue, an unclear instruction or a broken page?',
+            )}{' '}
           </p>
           <a className="primary mt-6" href={repository + '/issues'}>
-            Project issues on GitHub <ArrowUpRight size={18} />
+            {t('Project issues on GitHub')} <ArrowUpRight size={18} />
           </a>
         </div>
         <div className="story">
           <section>
-            <h2>Keep feedback public-safe</h2>
+            <h2>{t('Keep feedback public-safe')} </h2>
             <p>
-              Include the page name, browser, screen size and steps to reproduce
-              the problem. GitHub posts are public. Leave out addresses, photos,
-              credentials and security vulnerabilities.
+              {t(
+                'Include the page name, browser, screen size and steps to reproduce the problem. GitHub posts are public. Leave out addresses, photos, credentials and security vulnerabilities.',
+              )}{' '}
             </p>
           </section>
           <section>
-            <h2>Reporting a street problem?</h2>
+            <h2>{t('Reporting a street problem?')} </h2>
             <p>
-              GitHub is for website feedback. This independent project does not
-              dispatch repairs or forward complaints. Use your municipality’s
-              official channel for action.
+              {t(
+                'GitHub is for website feedback. This independent project does not dispatch repairs or forward complaints. Use your municipality’s official channel for action.',
+              )}{' '}
             </p>
-            <Next to="/help">Visit the help centre</Next>
+            <Next to="/help">{t('Visit the help centre')} </Next>
           </section>
         </div>
       </div>

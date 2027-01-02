@@ -22,14 +22,14 @@ def docker(*args: str, **kwargs) -> str:
     return subprocess.check_output(["docker", *args], text=True, **kwargs).strip()
 
 
-def check_server(url: str):
+def check_server(url: str, owner_url: str):
     """Use the production entry point on a random loopback port with the restricted login."""
     sys.path.insert(0, str(ROOT))
     with (
         socket.socket() as sock,
         patch.dict(os.environ, CIVICSENSE_ENV="test", CIVICSENSE_DATABASE_URL=url),
     ):
-        sock.bind(("127.0.0.1", 0))
+        sock.bind(("127.0.0.1", 8000 if os.getenv("CIVIC_BROWSER") else 0))
         config = uvicorn.Config(
             "backend.main:create_app",
             factory=True,
@@ -58,6 +58,54 @@ def check_server(url: str):
                     print("Uvicorn", path, response.status, flush=True)
                 finally:
                     connection.close()
+            if os.getenv("CIVIC_BROWSER"):
+                from uuid import uuid4
+
+                import pyotp
+                from sqlalchemy import create_engine
+                from sqlalchemy.orm import Session
+
+                from backend.accounts import hasher
+                from backend.models import User
+
+                owner = create_engine(owner_url)
+                assert owner.url.database == "civic_test"
+                secret = pyotp.random_base32()
+                password = secrets.token_hex(24)
+                email = uuid4().hex + "@example.org"
+                with Session(owner) as db:
+                    user = User(
+                        name="Fixture",
+                        role="admin",
+                        email=email,
+                        password_hash=hasher.hash(password),
+                    )
+                    db.add(user)
+                    db.flush()
+                    db.commit()
+                owner.dispose()
+                from tempfile import TemporaryDirectory
+
+                with (
+                    TemporaryDirectory() as folder,
+                    patch(
+                        "backend.factors.factor_path",
+                        return_value=Path(folder) / "test.key",
+                    ),
+                ):
+                    (Path(folder) / "test.key").write_text(secret)
+                    subprocess.run(
+                        ["node", "tests/auth.mjs", "--flow", "--citizen"],
+                        cwd=ROOT / "frontend",
+                        check=True,
+                        env=dict(
+                            os.environ,
+                            TEST_LOGIN=email,
+                            TEST_PASS=password,
+                            TEST_SEED=secret,
+                            TEST_PYTHON=sys.executable,
+                        ),
+                    )
         finally:
             server.should_exit = True
             thread.join(timeout=10)
@@ -121,6 +169,9 @@ def main():
         )
         with psycopg.connect(api_url.replace("+psycopg", "")) as conn:
             for restricted in [
+                "has_table_privilege('observations','DELETE')",
+                "has_table_privilege('review_links','UPDATE')",
+                "has_column_privilege('accounts','last_factor','INSERT')",
                 "has_table_privilege('audit_events','DELETE')",
                 "has_table_privilege('status_history','UPDATE')",
                 "has_column_privilege('accounts','role','UPDATE')",
@@ -130,7 +181,7 @@ def main():
                 if conn.execute("SELECT " + restricted).fetchone()[0]:
                     raise RuntimeError("Excess runtime permissions")
             print("Runtime privilege checks passed", flush=True)
-        check_server(api_url)
+        check_server(api_url, env["CIVICSENSE_DATABASE_URL"])
         subprocess.run(
             [sys.executable, "scripts/test_windows.py"],
             cwd=ROOT,

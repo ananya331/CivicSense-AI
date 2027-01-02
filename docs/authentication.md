@@ -1,6 +1,8 @@
 # M6B · Local browser accounts
 
-Use synthetic data only. No email provider, unrestricted sign-up, production access or administrative MFA. Dashboard routes only confirm access. Leaving the report page clears its draft without uploading.
+**M6C–E update.** Follow [the current setup](local-platform.md) for offline password screening, TOTP enrollment and dashboards. The session now also expires after 30 minutes of API inactivity. Earlier interim workspace and MFA notes below describe M6B only.
+
+Use synthetic data only. No email provider, unrestricted sign-up or production access. Administrative TOTP and role dashboards are available locally. Leaving the report page clears its draft without uploading.
 
 ## Start on Windows
 
@@ -54,7 +56,7 @@ Vite proxies /api/auth/* to loopback FastAPI /auth/* during development and prev
 | GET citizen or admin | Enforce matching role. Return only caller profile. |
 | POST logout | Revoke session and expire cookie. |
 
-The M5 bearer login and immediate registration contracts are available only in the explicitly injected legacy test harness. Profile, complaint and audit endpoints now read the browser cookie by default. A four-hour absolute lifetime is enforced server-side. Session secrets are random 32-byte values. Passwords use Argon2id. Failed authentication uses a generic response and dummy hash verification. Each process limits auth attempts to 12 per client per minute excluding logout, plus six logins and three requests per code purpose per email per minute. The proxy shares one loopback budget. No distributed protection or idle expiry yet.
+The M5 bearer login and immediate registration contracts are available only in the explicitly injected legacy test harness. Profile, complaint and audit endpoints now read the browser cookie by default. A four-hour absolute lifetime is enforced server-side. Session secrets are random 32-byte values. Passwords use Argon2id. Failed authentication uses a generic response and dummy hash verification. Each process limits auth attempts to 12 per client per minute excluding logout, plus six logins and three requests per code purpose per email per minute. The proxy shares one loopback budget. The current API also expires sessions after 30 idle minutes. Distributed protection is pending.
 
 React keeps identity in memory. The header reflects session state. A channel signals changes between tabs without transmitting secrets. Protected pages ask the API for role access. Return destinations are limited to the account's own workspace. A 401 means login is needed. A 403 means the account lacks access. Avoid private data in URLs, storage or service-worker caches.
 

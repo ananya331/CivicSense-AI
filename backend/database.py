@@ -21,10 +21,11 @@ def configured_engine() -> Engine:
     return create_engine(
         url,
         pool_pre_ping=True,
+        pool_timeout=5,
         pool_size=3,
         max_overflow=1,
         hide_parameters=True,
-        connect_args={"connect_timeout": 3},
+        connect_args={"connect_timeout": 6},
     )
 
 

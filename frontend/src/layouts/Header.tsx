@@ -1,3 +1,5 @@
+import { useLocale } from '../app/locale'
+import { setLanguage } from '../app/locale'
 import { Account, destination } from '../app/auth'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -24,6 +26,8 @@ export function Header({
   dark: boolean
   toggle: () => void
 }) {
+  const { lang, t } = useLocale()
+
   const { session, logout, error } = useContext(Account)
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
@@ -46,49 +50,63 @@ export function Header({
           id="links"
           aria-label="Main"
           className={open ? 'opened' : ''}
-          onClick={() => setOpen(false)}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('a,button')) setOpen(false)
+          }}
         >
           {mainLinks.map(([path, name], i) => (
             <NavLink ref={i === 0 ? first : undefined} key={path} to={path}>
-              {name}
+              {t(name)}
             </NavLink>
           ))}
           {session ? (
             <>
               <NavLink to={destination(session.user.role, null)}>
-                Account
+                {t('Account')}
               </NavLink>
               <button className="sign-out" onClick={logout}>
-                Logout
+                {t('Logout')}
               </button>
             </>
           ) : (
             <>
-              <NavLink to="/login">Login</NavLink>
-              <NavLink to="/register">Register</NavLink>
+              <NavLink to="/login">{t('Login')}</NavLink>
+              <NavLink to="/register">{t('Register')}</NavLink>
             </>
           )}
           <NavLink className="compact-only" to="/report">
-            <Camera size={18} /> Report an Issue
+            <Camera size={18} />
+            {t('Report an Issue')}
           </NavLink>
+          <select
+            className="language"
+            aria-label="Language / भाषा / ভাষা"
+            value={lang}
+            onChange={(e) => setLanguage(e.target.value)}
+          >
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="bn">বাংলা</option>
+          </select>
         </nav>
         <div className="flex items-center gap-2">
           <button
             className="square"
-            aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+            aria-label={dark ? t('Use light theme') : t('Use dark theme')}
             onClick={toggle}
           >
             {dark ? <Sun /> : <Moon />}
           </button>
           <NavLink className="header-action" to="/report">
-            <Camera size={18} /> Report an Issue
+            <Camera size={18} />
+            {t('Report an Issue')}
           </NavLink>
           <button
             ref={menu}
             className="square menu"
             aria-controls="links"
             aria-expanded={open}
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? t('Close menu') : t('Open menu')}
             onClick={() => setOpen(!open)}
           >
             {open ? <X /> : <Menu />}
@@ -97,7 +115,7 @@ export function Header({
       </div>
       {error && (
         <p className="wrap" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
     </header>
