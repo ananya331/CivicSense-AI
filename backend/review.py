@@ -11,8 +11,10 @@ from sqlalchemy import String, and_, cast, delete, func, or_, select
 from backend.accounts import DB, Admin
 from backend.complaints import find
 from backend.contracts import Case, Contract
+from backend.grid import groups
 from backend.models import Audit, ReviewLink
 from backend.models import Complaint as C
+from backend.retrieval import rank
 
 router = APIRouter(prefix="/admin", tags=["Platform review"])
 
@@ -49,11 +51,11 @@ def matches(key: UUID, actor: Admin, db: DB):
                 c.created_at - timedelta(days=30), c.created_at + timedelta(days=30)
             ),
         )
-        .order_by(C.created_at.desc())
-        .limit(10)
+        .order_by(C.created_at.desc(), C.id)
+        .limit(50)
     ).all()
     return dict(
-        candidates=rows,
+        candidates=rank(c.description, rows)[:10],
         linked=link.target if link else None,
         reason=link.reason if link else None,
     )
@@ -107,6 +109,7 @@ class Trend(Contract):
 
 
 class Cell(Contract):
+    group: int | None
     lat: float
     lon: float
     count: int
@@ -129,7 +132,12 @@ def summary(actor: Admin, db: DB, export: bool = False):
     month = func.substr(cast(instant, String), 1, 7)
     trends = (
         db.execute(
-            select(month.label("month"), C.category, func.count().label("count"))
+            select(
+                month.label("month"),
+                C.category,
+                func.count().label("count"),
+                func.count(func.distinct(C.owner_id)).label("reporters"),
+            )
             .group_by(month, C.category)
             .order_by(month.desc(), C.category)
         )
@@ -151,6 +159,8 @@ def summary(actor: Admin, db: DB, export: bool = False):
         .having(func.count(func.distinct(C.owner_id)) >= 5)
     ).all()
     cells = [dict(lat=float(y) / 20, lon=float(x) / 20, count=n) for y, x, n in rows]
+    for cell, group in zip(cells, groups(cells), strict=True):
+        cell["group"] = group
     links = db.scalar(select(func.count()).select_from(ReviewLink))
     if export:
         db.add(Audit(actor_id=actor.id, action="analytics_export"))
@@ -158,6 +168,10 @@ def summary(actor: Admin, db: DB, export: bool = False):
     return dict(
         reports=sum(r["count"] for r in trends),
         links=links,
-        trends=[r for r in trends if r["count"] >= 5],
+        trends=[
+            dict(month=r["month"], category=r["category"], count=r["count"])
+            for r in trends
+            if r["reporters"] >= 5
+        ],
         cells=cells,
     )

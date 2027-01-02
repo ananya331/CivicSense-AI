@@ -8,7 +8,7 @@ type Summary = {
   reports: number
   links: number
   trends: { month: string; category: string; count: number }[]
-  cells: { lat: number; lon: number; count: number }[]
+  cells: { lat: number; lon: number; count: number; group: number | null }[]
 }
 type Event = {
   id: number
@@ -83,7 +83,7 @@ export function Analytics() {
                 <h2>{t('Category trends')}</h2>
                 <p>
                   {t(
-                    'Monthly submissions in IST, including linked reports. Counts below five are hidden.',
+                    'Monthly submissions in IST, including linked reports. At least five reporters required.',
                   )}
                 </p>
                 {summary.trends.length ? (
@@ -126,10 +126,12 @@ export function Analytics() {
                     )
                   })}
                 </div>
-                {summary.cells.map((c) => (
+              {summary.cells.some((c) => c.group) && <p>{t('Groups join adjacent visible cells. They do not confirm a shared cause.')}</p>}
+              {summary.cells.map((c) => (
                   <p key={c.lat + ',' + c.lon}>
                     {c.lat}–{(c.lat + 0.05).toFixed(2)}° N · {c.lon}–
-                    {(c.lon + 0.05).toFixed(2)}° E · {c.count}
+                  {(c.lon + 0.05).toFixed(2)}° E · {c.count}
+                  {c.group && ' · ' + t('Group') + ' ' + c.group}
                   </p>
                 ))}
                 {!summary.cells.length && <p>{t('Insufficient records')}</p>}
@@ -241,7 +243,7 @@ export function Review({ item, reload }: { item: Case; reload: () => void }) {
         <>
           <p>
             {t(
-              'Same category and locality or ward within 30 days. Compare the evidence before linking. Both reports remain private.',
+              'Same category and locality or ward within 30 days. Ranked by wording. Compare evidence before linking.',
             )}
           </p>
           {matches?.candidates.map((c) => (

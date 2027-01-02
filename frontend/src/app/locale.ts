@@ -221,6 +221,7 @@ const messages: Record<string, [string, string]> = {
   'Email subject': ['ईमेल विषय', 'ইমেলের বিষয়'],
   'Editable draft': ['मसौदा बदलें', 'খসড়া সম্পাদনা'],
   'Copy draft': ['मसौदा कॉपी करें', 'খসড়া কপি করুন'],
+  'Print or save text PDF': ['प्रिंट करें या टेक्स्ट PDF सहेजें', 'প্রিন্ট করুন বা টেক্সট PDF রাখুন'],
   'Download PDF': ['PDF डाउनलोड करें', 'PDF ডাউনলোড করুন'],
   'KMC complaint procedure ↗': [
     'KMC शिकायत प्रक्रिया ↗',
@@ -299,10 +300,21 @@ const messages: Record<string, [string, string]> = {
     'स्थान नहीं मिला। पता लिखें।',
     'অবস্থান পাওয়া যায়নি। ঠিকানা লিখুন।',
   ],
-  'Monthly submissions in IST, including linked reports. Counts below five are hidden.':
+  'Cover faces and plates': ['चेहरे और नंबर प्लेट ढकें', 'মুখ ও নম্বর প্লেট ঢাকুন'],
+  'Apply cover': ['ढकें', 'ঢেকে দিন'],
+  'Square': ['खाना', 'ঘর'],
+  'Selected photo': ['चुनी गई फोटो', 'নির্বাচিত ছবি'],
+  'Select squares to cover. Check the result before sharing.': ['ढकने के लिए खाने चुनें। भेजने से पहले जाँचें।', 'ঢাকতে ঘর বাছুন। পাঠানোর আগে দেখে নিন।'],
+  'Could not cover photo. Remove it and try again.': ['फोटो हटाकर फिर कोशिश करें।', 'ছবি সরিয়ে আবার চেষ্টা করুন।'],
+  'Group': ['समूह', 'গোষ্ঠী'],
+  'Groups join adjacent visible cells. They do not confirm a shared cause.': [
+    'समूह पास के दिखाई देने वाले खानों को जोड़ते हैं। एक ही कारण की पुष्टि नहीं होती।',
+    'পাশাপাশি দৃশ্যমান ঘর নিয়ে গোষ্ঠী। এতে একই কারণ প্রমাণিত হয় না।',
+  ],
+  'Monthly submissions in IST, including linked reports. At least five reporters required.':
     [
-      'मासिक रिपोर्ट (IST) में लिंक की गई रिपोर्ट शामिल हैं। पाँच से कम संख्या छिपी है।',
-      'মাসিক রিপোর্টে (IST) যুক্ত রিপোর্টও আছে। পাঁচের কম সংখ্যা লুকানো থাকে।',
+      'मासिक रिपोर्ट (IST) में लिंक की गई रिपोर्ट शामिल हैं। कम से कम पाँच अलग लोग ज़रूरी हैं।',
+      'মাসিক রিপোর্টে (IST) যুক্ত রিপোর্টও আছে। অন্তত পাঁচজন আলাদা রিপোর্টকারী প্রয়োজন।',
     ],
   'North ↑ · 22.40–22.75° N, 88.20–88.55° E. Only cells with at least five different reporters are shown. Blank cells include suppressed records.':
     [
@@ -313,10 +325,10 @@ const messages: Record<string, [string, string]> = {
     'नागरिक के लिए टिप्पणी (अस्वीकृति पर ज़रूरी)',
     'নাগরিকের জন্য মন্তব্য (প্রত্যাখ্যান করলে আবশ্যক)',
   ],
-  'Same category and locality or ward within 30 days. Compare the evidence before linking. Both reports remain private.':
+  'Same category and locality or ward within 30 days. Ranked by wording. Compare evidence before linking.':
     [
-      '30 दिनों में एक ही श्रेणी और इलाका या वार्ड। जोड़ने से पहले प्रमाण जाँचें। दोनों रिपोर्ट निजी रहेंगी।',
-      '৩০ দিনের মধ্যে একই বিভাগ ও এলাকা বা ওয়ার্ড। যুক্ত করার আগে প্রমাণ দেখুন। দুটো রিপোর্টই ব্যক্তিগত থাকবে।',
+      '30 दिनों में एक ही श्रेणी और इलाका या वार्ड। शब्दों की समानता के क्रम में। जोड़ने से पहले प्रमाण जाँचें।',
+      '৩০ দিনের মধ্যে একই বিভাগ ও এলাকা বা ওয়ার্ড। শব্দের মিল অনুযায়ী সাজানো। যুক্ত করার আগে প্রমাণ দেখুন।',
     ],
   'Link this report to the selected primary report?': [
     'चुनी गई मुख्य रिपोर्ट से जोड़ें?',

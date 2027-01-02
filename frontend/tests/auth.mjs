@@ -164,6 +164,24 @@ try {
       .locator('input[capture]')
       .setInputFiles('../docs/vision/fixture-phone.png')
     await page.locator('.preview').waitFor()
+    await page.getByText('Cover faces and plates').click()
+    await page.getByRole('button', {name:'Square 1',exact:true}).click()
+    assert.ok(await page.getByText('Submit report', {exact:true}).isDisabled())
+    if (process.env.CIVIC_QA_DIR) {
+      for (const width of [1440,390]) {
+        await page.setViewportSize({width,height:900})
+        await page.locator('.mask-editor').screenshot({path:join(process.env.CIVIC_QA_DIR, 'mask-'+width+'.png')})
+      }
+    }
+    await page.getByText('Apply cover').click()
+    await page.getByText('redacted.jpg').waitFor()
+    assert.ok(await page.locator('.preview').evaluate(async img => {
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img,0,0)
+      return ctx.getImageData(4,4,1,1).data[0] < 10
+    }))
     await page.getByText('Submit report', { exact: true }).click()
     await page.locator('figure img').waitFor()
     await page.locator('summary').click()
@@ -172,6 +190,20 @@ try {
     await page.getByText('Download PDF').click()
     const content = await readFile(await (await pdf).path())
     assert.equal(content.subarray(0, 4).toString(), '%PDF')
+    if (process.env.CIVIC_QA_DIR) {
+      for (const width of [390,1440]) {
+        await page.setViewportSize({width,height:900})
+        await page.locator('details').screenshot({path:join(process.env.CIVIC_QA_DIR, 'draft-'+width+'.png')})
+      }
+    }
+    await page.evaluate(() => { window.print = () => { document.body.dataset.printed = 'yes' } })
+    await page.getByText('Print or save text PDF').click()
+    assert.equal(await page.locator('body').getAttribute('data-printed'), 'yes')
+    await page.emulateMedia({media:'print'})
+    assert.ok(await page.locator('.print-draft').isVisible())
+    assert.ok(!(await page.locator('details textarea').isVisible()))
+    assert.match(await page.locator('.print-draft').innerText(), /বাংলা/)
+    await page.emulateMedia({media:'screen'})
     await page.locator('[name=note]').fill('Test observation')
     await field('reference').fill('Synthetic only')
     await page
@@ -203,7 +235,7 @@ try {
       await page.setViewportSize({width,height:844})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'citizen '+width)
     }
-    await page.screenshot({
+    if (process.env.CIVIC_PREVIEWS) await page.screenshot({
       path: '../docs/preview/citizen-fixture-390.png',
       fullPage: true,
     })
@@ -242,7 +274,7 @@ try {
     await page.waitForURL(root + '/admin')
     await page.getByText('2 reports', { exact: true }).waitFor()
     await page.getByText('Analytics & area map').click()
-    await page.screenshot({ path: '../docs/preview/admin-fixture-1440.png' })
+    if (process.env.CIVIC_PREVIEWS) await page.screenshot({ path: '../docs/preview/admin-fixture-1440.png' })
     for(const width of [320,375,390,430,768,1024,1440]){
       await page.setViewportSize({width,height:900})
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'administrator '+width)

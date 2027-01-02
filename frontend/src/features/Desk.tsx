@@ -14,6 +14,7 @@ import {
   type History,
 } from './records'
 import { savePdf } from './pdf'
+import { createPortal } from 'react-dom'
 import '../styles/report.css'
 import '../styles/desk.css'
 
@@ -403,7 +404,7 @@ function Official({ item }: { item: Case }) {
           onChange={(e) => edit(e.target.value)}
         />
       </label>
-      <div className="desk-row">
+      <div className="desk-row draft-actions">
         <button
           className="secondary"
           onClick={async () => {
@@ -424,6 +425,17 @@ function Official({ item }: { item: Case }) {
         >
           {t('Download PDF')}
         </button>
+        <button className="secondary" disabled={!body.trim()} onClick={() => window.print()}>
+          {t('Print or save text PDF')}
+        </button>
+        {createPortal(
+          <article className="print-draft">
+            <strong>CivicSense AI · {t('Editable draft')}</strong>
+            <h1 dir="auto">{subject}</h1>
+            <div dir="auto">{body}</div>
+          </article>,
+          document.body,
+        )}
       </div>
       <p role="status">{t(message)}</p>
       {item.city === 'Kolkata' && (
