@@ -1,5 +1,7 @@
 # Security risk register
 
+Image processing boundary (2 January 2027). Both Python environments pin Pillow 13.1.0. No direct ImageMath use found. The direct backend audit reported no matches and 86 Windows tests passed on the correction branch. Confirm CVE-2026-137940 remediation against upstream before release. A clean audit alone cannot establish that the underlying issue was fixed.
+
 ## Local checkpoint · 2027-01-02
 
 After adding narrative validation, Windows SQLite and PostgreSQL each passed 108 tests. The repeat readiness probe passed 60/60 with p95 56.2 ms. [Hosted verification of 4781765](https://github.com/ananya331/CivicSense-AI/actions/runs/53265553194) passed packaging and Windows tests, then correctly blocked on CVE-2026-137940. Do not waive the dependency check.

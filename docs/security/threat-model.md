@@ -1,5 +1,7 @@
 # Threat model
 
+Image processing boundary (2 January 2027). Both Python environments pin Pillow 13.1.0. No direct ImageMath use found. The direct backend audit reported no matches and 86 Windows tests passed on the correction branch. Confirm CVE-2026-137940 remediation against upstream before release. A clean audit alone cannot establish that the underlying issue was fixed.
+
 Scope includes anonymous visitors, citizens, administrators, contributors, compromised accounts and malicious files or dependencies. Protect identity, private reports, location, photos, review decisions, credentials, service availability and model integrity. Assume hostile clients and unreliable networks.
 
 ## Data flow and trust boundaries
