@@ -1,5 +1,8 @@
 # CivicSense AI roadmap
 
+- [x] Prepare [independent operation](docs/HANDOFF.md), reproducible study PDFs and a synthetic journal recovery test.
+- [ ] Verify encrypted private backups, complete an isolated private recovery drill and refresh evidence at the requested final handover.
+
 ## Current engineering checkpoint
 
 - [x] Prepare optional manual-first guidance, protected recurring-area review, operator-mediated synthetic erasure and mixed read/write checks.

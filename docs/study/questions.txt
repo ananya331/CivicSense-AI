@@ -1,0 +1,200 @@
+Who benefits first? Residents gain a dated record they can revisit when contacting a municipality.
+Why start with one city? Kolkata bounds geography and language requirements so assumptions can be tested before expansion.
+What proves municipal receipt? Independently checkable municipal acknowledgement is stronger evidence than an internal case number.
+How would you measure usefulness? Measure completion, repeat follow-up and independently confirmed outcomes with consent.
+What was your hardest trade-off? Explain the decision to delay fitting while delivering a usable manual workflow.
+What did review change? The write paths now separate fixture behavior and check evidence on retries.
+How do you handle disagreement? Reproduce the behavior on one revision and agree on an acceptance test before debating a solution.
+What would you cut under deadline? Defer optional suggestions while preserving reliable submission and data recovery.
+Why avoid sensors? Existing software and licensed imagery let students validate the workflow without installation costs.
+How would you explain failure? Name the failed check, its user impact and the evidence needed to reopen release.
+What is a Python module? A file groups related definitions. Importing retrieval gives the review handler one ranking implementation.
+Why use a dictionary? Term counts need fast lookup by token. A dictionary stores a value per distinct key.
+When use a set? Deduplicate reporter identifiers before counting support so repeated submissions cannot inflate it.
+Why use Counter? Missing terms start at zero and repeated windows accumulate counts naturally.
+What does a context manager protect? It runs cleanup after a block even on exceptions. Closing a database and committing it are distinct duties.
+Why use pathlib? Path objects join folders portably and resolve destinations before safety checks.
+Why avoid mutable defaults? A shared list default could retain data between calls. Create a fresh list inside each invocation.
+What is a generator useful for? Process one record at a time to bound memory during large exports.
+What do type hints guarantee? They document expected shapes. Runtime checks are still necessary for incoming requests.
+Why isolate dependencies? A separate environment prevents a PDF tool upgrade from changing the API runtime.
+What is a Series? A labeled one-dimensional sequence such as closure hours indexed by complaint.
+What does a DataFrame add? Multiple columns share a row index, keeping dates and categories aligned during filtering.
+Why use NumPy arrays? Uniform numeric storage enables vectorized residuals with less Python loop overhead.
+Why use GeoPandas? It associates geometry and CRS metadata with tabular attributes for spatial operations.
+Why project coordinates? Longitude degrees cover different distances by latitude. Measure area with a suitable metric projection.
+What is a MultiPolygon? Several polygon parts represent one feature. Summing valid parts avoids dropping islands.
+Can a missing duration mean zero? An open report lacks a final outcome. Zero would incorrectly imply immediate closure.
+How should negative durations be handled? Keep the source row, flag the anomaly and exclude it from valid duration targets.
+Why inspect duplicate IDs? Repeated identifiers can double-weight a category and leak records between partitions.
+Why keep NYC separate? Its reporting channels and service categories reflect another jurisdiction.
+What is a component? A reusable rendering function such as the photo picker encapsulates controls and events.
+What are props? Parent-supplied inputs configure a child without giving it ownership of the whole draft.
+Why keep state local? A draft belongs to its form. Global persistence increases exposure on shared devices.
+How does a hook help? It lets a function remember a selection or synchronize with an external resource across renders.
+Why revoke object URLs? Browsers retain backing objects while previews are referenced. Cleanup releases memory on replacement.
+What does routing provide? A stable address for each page supports refresh, back navigation and direct links.
+Why label every input? Programmatic names help screen readers and clicking a label can focus its control.
+Why test both themes? A readable light border may vanish on a dark surface. Test errors and focus indicators too.
+How do translations affect layout? Longer labels and Indic glyphs need wrapping and sufficient line height.
+Why support gallery uploads? Camera permission may be denied. Existing evidence should still be usable.
+What makes a PWA installable? A valid manifest, icons and supported secure browser context enable installation in compatible browsers.
+Why use a public cache allowlist? New private endpoints stay uncached unless explicitly reviewed.
+When does offline submission succeed? Only server confirmation proves persistence. An offline draft cannot promise a reference.
+How does TypeScript help forms? A union of permitted states can prevent rendering a success view before a response.
+Why validate twice? Browser checks speed correction. Server checks enforce rules even for direct clients.
+What does REST model? Resources such as complaints have addresses and operations defined through HTTP methods.
+When should GET be used? Read a timeline without creating records or changing status.
+Why use PATCH? A profile edit can send only permitted changed fields, preserving unrelated data.
+What does 202 mean? The request was accepted. Further verification can still be required.
+Why return 204? A successful update sometimes has no representation to return. Avoid parsing an empty body.
+How do 401 and 403 differ? One asks for authentication. The other denies an authenticated actor permission.
+Why might 404 protect privacy? A uniform missing response can avoid confirming another citizen’s report exists.
+When does a retry conflict matter? A repeated key with changed content cannot safely reuse the old reference.
+What does 503 tell a client? The service is temporarily unavailable. Avoid assuming whether a pending write committed.
+Why generate API schemas? Typed contracts let reviewers compare accepted fields with responses and detect accidental exposure.
+Why paginate results? Returning bounded pages protects latency and memory on growing histories.
+Which sort makes pagination stable? Add a unique tie-breaker after time to order equal timestamps deterministically.
+What is an API dependency? A shared prerequisite can supply a validated session or database connection to handlers.
+Why separate transport and domain logic? HTTP parsing can change without duplicating eligibility rules in every route.
+What belongs in an error message? Give a safe recovery action and avoid stack traces or private identifiers.
+What is a primary key? It uniquely identifies a row so history can reference the correct complaint.
+Why use a foreign key? The database rejects references to absent owners, even when a different client writes.
+What is normalization? Store account details once and link complaints by ID to avoid inconsistent copies.
+How does a join work? Match complaints.owner_id to accounts.id to associate ownership for an authorized query.
+Why use LEFT JOIN? Retain complaints with no follow-ups when counting evidence.
+What does GROUP BY do? It gathers rows with shared values so a count can be computed per category.
+When use HAVING? Apply a minimum distinct reporter threshold after aggregation.
+Why index owner_id? Private history often filters by owner. An index can avoid scanning every complaint.
+Why avoid indexing everything? Maintaining indexes increases storage and slows inserts.
+What is atomicity? A failed operation leaves neither a partial report nor an orphan status event.
+How does isolation matter? Concurrent reviewers should not both confirm incompatible links from stale reads.
+What does durability mean? Committed changes survive expected restarts under the configured database guarantees.
+What is a migration revision? A named schema state that lets a restore check compatibility with application code.
+Why separate runtime and owner roles? A compromised request handler should lack permission to alter the schema.
+Why use SQLite for reviews? A single-machine journal is easy to query and back up without operating another server.
+What is a WAL? Committed updates may reside in a separate write-ahead log before checkpointing.
+Why use a database backup API? It captures a consistent logical database including committed pages still in the WAL.
+What does fsck check? Git checks object integrity and connectivity. Database contents require separate verification.
+Why compare restored rows? A valid file can still contain an older snapshot. Compare all event fields and revisions.
+Why keep an off-device copy? Disk failure can destroy both a working directory and a neighboring backup.
+What is a target variable? The value a model tries to predict, such as visible pothole presence.
+Why choose binary classification? The review protocol asks whether any pothole is visible in one image.
+When would regression apply? Real timestamped outcomes could support a continuous estimate of hours to closure.
+Why distinguish prediction and clustering? Prediction uses labeled outcomes. Clustering groups observations by structure alone.
+What is a feature vector? A sequence of numeric measurements, for example normalized trigram weights.
+What is a baseline? A simple comparator establishes what can be achieved without complex learned features.
+Why use a majority baseline? It exposes misleading accuracy from predicting only the common class.
+Why need validation? It guides model and threshold choices while protecting the final test.
+What is a hyperparameter? A setting selected before optimization, such as batch size or learning rate.
+How can leakage hide? Adjacent frames from one drive may let a network recognize scenery rather than damage.
+Why group by scene? Related images share visual information. Keeping a scene together reduces optimistic estimates.
+Why exclude quarantine? Unresolved relationships or data issues make those examples unsafe to assign automatically.
+Why distinguish boxes from labels? A bounding box localizes an object. Presence is a statement about the whole image.
+Why record uncertainty? A forced guess introduces mislabeled supervision and hides collection problems.
+How does a correction affect training? A changed latest decision alters the label snapshot and requires renewed approval.
+What is class support? It is the number of usable examples for a class. A percentage alone conceals small samples.
+Can 24 usable images establish reliability? Four positives give extremely unstable estimates and validation has no labels.
+Why avoid augmentation before splitting? Transformed copies could appear on both sides and inflate performance.
+What is domain shift? A new camera, city or monsoon lighting can alter the distribution seen by the model.
+Why inspect licensing per version? Image redistribution terms may differ from metadata reuse or a later release.
+What is a convolution kernel? A small grid of weights computes a local weighted sum across the image.
+Why share weights spatially? The same edge detector can operate anywhere with fewer parameters.
+What is padding? Extra border values allow a kernel to process edge pixels while controlling output size.
+What is stride? The sampling step of a sliding operation. Larger steps reduce spatial resolution.
+Why insert nonlinearities? Stacked linear operations alone reduce to one linear transformation.
+What does ReLU compute? It keeps positive inputs and replaces negatives with zero.
+What is max pooling? A local maximum summarizes a region while reducing the number of spatial values.
+Why use adaptive average pooling? It yields a fixed feature count by averaging each channel over space.
+Why output one logit? One real number can encode binary odds before sigmoid conversion.
+How does sigmoid work? The expression 1/(1+exp(-z)) maps a logit to a bounded score.
+Why combine sigmoid and loss? A joint logits loss avoids unstable logarithms of rounded probabilities.
+What does a gradient represent? It estimates how a small parameter change affects the loss.
+What is backpropagation? The chain rule propagates loss derivatives backward through the computation graph.
+Why clear accumulated gradients? Otherwise a new update can unintentionally include the preceding batch.
+What is Adam doing? Moving estimates of gradients and their squares scale parameter updates.
+Why use small batches? Eight images reduce peak memory, with noisier updates than very large batches.
+What is an epoch? One pass through the eligible training set. Three passes are a starting budget.
+Why freeze a backbone? Retain general features and reduce trainable parameters on limited labels.
+What is depthwise convolution? Spatial filtering per channel reduces computation before channels are mixed.
+Why test a compact CNN too? A from-scratch comparator reveals whether pretrained features improve validation performance.
+What is tokenization? Divide text into units. CivicSense constructs character windows within normalized words.
+Why apply NFC? Equivalent Unicode sequences should generate consistent character features.
+Why keep combining marks? Removing them can change Bengali and Hindi words and reduce useful overlap.
+Why ignore digits in ranking? Phone numbers and PINs can create misleading lexical matches.
+How does term frequency help? Repeated terms add evidence. Log scaling limits dominance from repetition.
+Why smooth IDF? Adding one avoids division by zero for unseen query terms.
+Why normalize vector length? Long descriptions should not win solely by containing more words.
+What happens with empty text? Zero features give no lexical evidence. Preserve manual review.
+How might Hinglish fail? Different transliterations of the same meaning can share very few trigrams.
+When try multilingual embeddings? Compare on consented cross-language pairs after establishing a lexical baseline.
+What is logistic regression? A linear combination of features is mapped to class probabilities by a link function.
+Why fit vocabulary only on training? Validation terms and frequencies would otherwise inform preprocessing.
+How is ranking evaluated? Measure relevant matches in the first k results against independently reviewed links.
+Why keep duplicates reversible? Two nearby issues can share words. An incorrect link should be undoable.
+What does DBSCAN consider dense? A core point has enough neighbors within a specified radius including itself.
+How does the grid define neighbors? Orthogonal adjacent cells and the cell itself count toward support.
+Why exclude diagonal neighbors? Their centers are farther than a unit step in the discrete grid.
+What is a border point? It is reachable from a core point but lacks enough neighbors to expand independently.
+Does noise mean no issue? An isolated cell can represent important reports despite weak spatial support.
+Why avoid public exact coordinates? Combining a pin and narrative could identify a household.
+How is recurrence constrained? Require two qualifying months and five distinct reporters in each qualifying month.
+Why remove duplicate sources from trends? Counting linked copies repeatedly inflates apparent demand.
+Can thresholds prevent all disclosure? Comparing successive filtered queries may reveal small changes. Review differencing risk.
+What does a false positive cost? Reviewers spend time on incorrect alerts and may lose trust.
+What does a false negative cost? A potentially relevant case receives no automated flag. Manual submission must remain available.
+Why prefer precision for scarce staff? Reducing irrelevant alerts preserves limited review capacity.
+Why prefer recall for screening? Fewer missed candidates can justify additional human checks.
+Why use the harmonic mean? F1 declines sharply when either precision or recall is poor.
+Why report a confusion matrix? It shows separate error counts that aggregate accuracy conceals.
+When is precision undefined? With no predicted positives its denominator is zero. State that explicitly.
+How do thresholds change outcomes? Raising the cutoff can remove true alerts along with false ones.
+What does calibration measure? Cases assigned similar scores should exhibit comparable observed frequencies.
+Why reserve separate calibration groups? Evaluating on the same groups used to tune scores gives optimistic evidence.
+What is temperature scaling? Divide logits by a positive scalar to adjust confidence while preserving order.
+What is Brier loss? Average squared differences between predicted probabilities and binary outcomes.
+When should a provider abstain? Missing input, uncertain evidence or provider failure should return control to the citizen.
+What is Grad-CAM useful for? It highlights influential regions that can reveal reliance on road markings or backgrounds.
+Can a saliency map prove causality? A highlighted region shows sensitivity, which still needs independent validation.
+Why track experimental parameters? Changes in preprocessing or seeds can explain performance differences between runs.
+What does a model card communicate? Intended use, evaluation population, limitations and conditions for withdrawal.
+Why verify model bytes? A digest tied to a trusted manifest detects file substitution or corruption.
+Why avoid arbitrary pickle loading? Deserialization can execute code. Use constrained formats with shape and size checks.
+How would you monitor a model privately? Aggregate errors and abstentions by sufficiently supported groups without saving raw inputs.
+What should trigger retraining? Persistent deterioration on newly verified labels should prompt review and a new approved dataset.
+How do you roll back inference? Disable the adapter, retain manual entry and restore the last approved compatible version.
+Why use Argon2? Its memory cost raises the cost of repeated password guessing.
+Why require administrator MFA? A stolen password alone should not enable privileged changes.
+What if an MFA device is lost? Use an audited identity recovery process. Production recovery still requires implementation evidence.
+How does CSRF arise? A browser can attach cookies to a request initiated by another site. Enforce origin and intent controls.
+How does XSS threaten drafts? Injected script could read page contents. Render untrusted descriptions as text.
+Why bind SQL parameters? Data values remain separate from query structure even when they contain punctuation.
+What is IDOR? Access obtained by changing a reference when the server fails to verify object ownership.
+Why enforce idle expiry? An abandoned authenticated browser should eventually lose access without explicit logout.
+What happens when workers multiply? Per-process budgets multiply too. Evaluate a shared limiter before scaling out.
+Why inspect decoded image dimensions? A tiny compressed file can expand to a large memory allocation.
+Why redact before upload? Visible names or faces may survive metadata stripping and later exports.
+Why protect backups separately? Copies retain sensitive records long after live deletion unless retention is coordinated.
+What is the first response to an exposed key? Revoke or rotate it and investigate access. Removing a line alone leaves earlier copies.
+Why scan Git history? Sensitive values can persist in old commits even when absent from the current tree.
+Why might two scanners disagree? They can check different package ecosystems, versions and advisory snapshots.
+Why block a green build? Missing human authorization or unresolved risks can remain outside automated checks.
+What does readiness add to liveness? A running process can be unable to reach its database. Readiness tests that dependency.
+How would you investigate a sporadic 503? Correlate request timing with pool exhaustion, database restarts and resource pressure.
+Why record p95 latency? It summarizes slower successful requests that a mean can disguise.
+Why avoid blind write retries? A lost response may hide a successful commit. Reuse a stable identity with identical evidence.
+What if a photo changes on retry? Reject the conflict and ask the citizen to make an explicit new decision.
+How would you rehearse rollback? Restore a snapshot in isolation and test the older application against the resulting schema.
+Why keep container users unprivileged? A process compromise then has fewer file and system permissions.
+What is the difference between CI and deployment? CI verifies revisions. Deployment changes the running environment and requires separate authorization.
+Why compare commit IDs before approval? A later push can invalidate evidence from a previously reviewed revision.
+Who can merge here? Ananya authorizes the merge after genuine review, checks and security gates.
+Why preserve merge commits? They show both parents and retain the ancestry of independent work.
+How should a conflict be resolved? Understand both changes, preserve compatible intent and rerun affected regression tests.
+What does a backup drill prove? It demonstrates recovery of the checked scope. A Git clone cannot establish private database recovery.
+What would justify a microservice? Sustained measured isolation or independent scaling needs could outweigh coordination and operational costs.
+How would you expand beyond Kolkata? Verify local boundaries, authority channels, categories and language support before enabling a municipality.
+What would make you postpone launch? A failed recovery drill, unclear data rights or unresolved high risk outweighs a calendar target.
+How do you distinguish silence from successful repair? A lack of follow-ups may reflect abandonment. Require explicit evidence before reporting a verified repair.
+How would you validate a closure-time estimator? Use a chronological holdout, report median absolute error by group and address censoring of unresolved cases.
+What evidence would change your architecture decision? Measure queue delay, memory peaks and failure isolation under realistic traffic before adding a background worker.

@@ -1,5 +1,7 @@
 # Security risk register
 
+Recovery update, 2 January 2027. Both isolated suites passed 120 tests including a synthetic SQLite WAL restore, missing input and overwrite refusal. A restored source bundle passed Git integrity checks. Private destination encryption could not be verified. No private backup or real recovery claim. Require confirmed encryption, an off-device copy, restricted access, recovery key custody and an isolated full restore. Latest loopback probe passed 60/60 readiness and 36/36 mixed requests, p95 179.5 and 125.1 ms respectively. Earlier measurements below are historical.
+
 Image processing boundary (2 January 2027). Both Python environments pin Pillow 13.1.0. No direct ImageMath use found. The direct backend audit reported no matches and 86 Windows tests passed on the correction branch. Confirm CVE-2026-137940 remediation against upstream before release. A clean audit alone cannot establish that the underlying issue was fixed.
 
 ## Local checkpoint · 2027-01-02

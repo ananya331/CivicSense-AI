@@ -1,5 +1,7 @@
 # CivicSense AI — Intelligent Civic Issue Reporting and Infrastructure Analytics for India
 
+[Independent setup and recovery](docs/HANDOFF.md) · [Study guide source](docs/study/README.md) · [PR audit notes](docs/pr-audit.md)
+
 [CV wording and interview practice](docs/portfolio.md) · [Device QA checklist](docs/portfolio.md#physical-qa-handoff) · [Indian dataset review](docs/datasets/readiness-update.md) · [Privacy operations](docs/security/local-operations.md)
 
 Kolkata residents can document a street issue, keep evidence private, prepare a municipal complaint and follow up. Reviewers can compare possible duplicates and inspect broad patterns without publishing individual locations. This is a local student demonstration with synthetic accounts.
