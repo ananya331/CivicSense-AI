@@ -67,7 +67,7 @@ packaging==26.4
 pandas==2.3.3
 pandocfilters==1.5.1
 parso==0.8.8
-pillow==13.0.0
+pillow==13.1.0
 platformdirs==4.16.0
 pluggy==1.7.0
 prometheus_client==0.27.0
