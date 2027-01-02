@@ -72,11 +72,16 @@ def create(body: Submission, db: DB, actor: Actor):
     lock_citizen(db, actor)
     prior = db.get(Complaint, body.id)
     if prior:
-        if prior.owner_id == actor.id and all(
-            getattr(prior, k) == v for k, v in body.report.model_dump().items()
+        if (
+            prior.owner_id == actor.id
+            and all(getattr(prior, k) == v for k, v in body.report.model_dump().items())
+            and body.jpeg()
+            == db.scalar(select(Photo.jpeg).where(Photo.complaint_id == prior.id))
         ):
             return prior
-        raise HTTPException(409, "Submission key conflict")
+        raise HTTPException(
+            409, "Submission conflict. Check your saved reports before retrying."
+        )
     if (
         db.scalar(
             select(func.count())
@@ -110,9 +115,12 @@ def follow(case_id: UUID, body: Follow, actor: Actor, db: DB):
             previous.complaint_id == case_id
             and previous.note == body.note
             and previous.reference == body.reference
+            and previous.jpeg == body.jpeg()
         ):
             return
-        raise HTTPException(409, "Submission key conflict")
+        raise HTTPException(
+            409, "Update conflict. Check the saved history before retrying."
+        )
     if (
         db.scalar(
             select(func.count())
@@ -132,7 +140,10 @@ def follow(case_id: UUID, body: Follow, actor: Actor, db: DB):
         )
     )
     db.add(Audit(action="follow_up", actor_id=actor.id, complaint_id=item.id))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        raise HTTPException(409, "Update key conflict") from None
 
 
 @router.get("/complaints/{case_id}/observations", response_model=Evidence)
